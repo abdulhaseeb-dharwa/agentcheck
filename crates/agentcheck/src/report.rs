@@ -1,0 +1,49 @@
+//! The report the CLI prints, in the AgentMesh-compatible JSON shape.
+
+use crate::input::Origin;
+use agentcheck_card::CardReport;
+use agentcheck_core::{EvidenceRecord, REPORT_FORMAT_VERSION};
+use serde::Serialize;
+
+/// Tool name and version, so stored reports say what produced them.
+#[derive(Debug, Serialize)]
+pub struct Tool {
+    name: &'static str,
+    version: &'static str,
+}
+
+/// A full run report.
+#[derive(Debug, Serialize)]
+pub struct Report {
+    /// Report format version.
+    pub format_version: &'static str,
+    /// Producer.
+    pub tool: Tool,
+    /// The URL or file checked.
+    pub subject: String,
+    /// How the card was obtained.
+    pub source: Origin,
+    /// Validation, hash and normalized card.
+    #[serde(flatten)]
+    pub card: CardReport,
+    /// Evidence records. Empty in v0.1.0; origin evidence arrives in v0.2.0.
+    pub evidence: Vec<EvidenceRecord>,
+}
+
+impl Report {
+    /// Assemble a report.
+    #[must_use]
+    pub fn new(subject: String, source: Origin, card: CardReport) -> Self {
+        Self {
+            format_version: REPORT_FORMAT_VERSION,
+            tool: Tool {
+                name: "agentcheck",
+                version: env!("CARGO_PKG_VERSION"),
+            },
+            subject,
+            source,
+            card,
+            evidence: Vec::new(),
+        }
+    }
+}
