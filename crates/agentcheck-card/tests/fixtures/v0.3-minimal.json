@@ -1,0 +1,19 @@
+{
+  "protocolVersion": "0.3.0",
+  "name": "Invoice Agent",
+  "description": "Creates and sends invoices.",
+  "url": "https://invoice.example.com/a2a/v1",
+  "preferredTransport": "JSONRPC",
+  "additionalInterfaces": [
+    {"url": "https://invoice.example.com/a2a/v1", "transport": "JSONRPC"},
+    {"url": "https://invoice.example.com/a2a/grpc", "transport": "GRPC"}
+  ],
+  "provider": {"organization": "Example Co", "url": "https://example.com"},
+  "version": "2.1.0",
+  "capabilities": {"streaming": false},
+  "defaultInputModes": ["text/plain"],
+  "defaultOutputModes": ["application/json"],
+  "skills": [
+    {"id": "create-invoice", "name": "Create invoice", "description": "Drafts an invoice.", "tags": ["billing"]}
+  ]
+}
