@@ -61,6 +61,8 @@ The version is detected from the card's shape; `--schema` forces one.
 - `cargo-deny`, `cargo-audit` and `cargo-machete` on every PR.
 - Tests in every crate, run on Linux, macOS and Windows.
 
+Design and architecture rules are in [docs/DESIGN.md](docs/DESIGN.md).
+
 ## Development
 
 ```sh

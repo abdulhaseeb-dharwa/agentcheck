@@ -13,4 +13,5 @@
   SHA-256 over the JCS (RFC 8785) canonical card.
 - `agentcheck` CLI: `agentcheck card <url>` and `--file`, `--json`,
   `--strict`, `--schema`, `--follow-redirects`, exit codes 0 to 3.
+- `docs/DESIGN.md`: crate layering, error, API, security and testing rules.
 - `card_check` fuzz target, SSRF test suite, CI on Linux, macOS and Windows.
