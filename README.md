@@ -1,0 +1,77 @@
+# agentcheck
+
+agentcheck inspects an AI agent by its A2A Agent Card and returns typed
+evidence about it. It never says an agent is "trusted"; it reports what it
+could and could not verify.
+
+**Status: v0.1.0 (card lint).** Fetch a card safely, validate it against a
+pinned A2A schema, and hash it reproducibly. Origin checks (v0.2), signatures
+(v0.3) and embedding (v0.4) follow; see the release plan.
+
+## Usage
+
+```sh
+agentcheck card https://agent.example.com/.well-known/agent-card.json
+agentcheck card --file card.json --json
+agentcheck card --file card.json --strict --schema 0.3.0
+```
+
+| Exit code | Meaning |
+|---|---|
+| 0 | No failures (warnings allowed unless `--strict`) |
+| 1 | A check failed |
+| 2 | Warnings only, with `--strict` |
+| 3 | Fetch or input error |
+
+## Crates
+
+| Crate | Job |
+|---|---|
+| `agentcheck-core` | Evidence, finding and decision types (AgentMesh v0.2 shape) |
+| `agentcheck-fetch` | HTTPS fetcher with SSRF defences |
+| `agentcheck-card` | A2A schema validation, normalized view, JCS SHA-256 |
+| `agentcheck` | The CLI |
+
+## What the fetcher refuses
+
+- Anything but `https`, and URLs with credentials.
+- Loopback, private, link-local, CGNAT, multicast, reserved, documentation
+  and cloud metadata addresses, in every notation (decimal, octal, hex,
+  short forms, IPv4-mapped/compatible IPv6, NAT64, 6to4, Teredo).
+- Host names like `localhost`, `*.internal`, `*.local` and single-label names.
+- A second DNS answer: each host is resolved once and the connection is
+  pinned to the vetted addresses (no DNS rebinding).
+- Redirects, unless enabled (`--follow-redirects`, max 3, each re-vetted).
+- Bodies over 256 KiB, non-JSON content types, slow servers (5 s connect,
+  10 s total). No proxy, no cookies, no auth headers.
+
+## Pinned schemas
+
+- **A2A 1.0**: derived from `a2a.proto` at tag v1.0.1 (the upstream JSON
+  Schema is a build artifact and not published in the repo).
+- **A2A 0.3.0**: the official JSON Schema at tag v0.3.0.
+
+The version is detected from the card's shape; `--schema` forces one.
+
+## Code quality rules
+
+- No `.rs` file over 150 lines (`scripts/check-file-length.sh`, run in CI).
+- Clippy `pedantic` with warnings as errors; functions over 40 lines fail.
+- No `unwrap`, `expect` or `panic` in library code; `unsafe` is forbidden.
+- `cargo-deny`, `cargo-audit` and `cargo-machete` on every PR.
+- Tests in every crate, run on Linux, macOS and Windows.
+
+## Development
+
+```sh
+cargo test --workspace --all-features
+cargo clippy --workspace --all-targets --all-features -- -D warnings
+./scripts/check-file-length.sh
+cargo +nightly fuzz run card_check   # needs cargo-fuzz
+AGENTCHECK_CORPUS=/path/to/cards cargo test -p agentcheck-card --test corpus
+```
+
+## License
+
+Licensed under either of Apache License 2.0 ([LICENSE-APACHE](LICENSE-APACHE))
+or MIT ([LICENSE-MIT](LICENSE-MIT)) at your option.
