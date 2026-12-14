@@ -51,7 +51,7 @@ fn json_report_has_the_documented_shape() {
     assert_eq!(v["schema_version"], "0.3.0");
     assert_eq!(v["source"]["kind"], "file");
     assert_eq!(v["card_sha256"].as_str().unwrap().len(), 64);
-    assert!(v["evidence"].as_array().unwrap().is_empty());
+    assert_eq!(v["evidence"], serde_json::json!([]));
     assert_eq!(v["card"]["interfaces"].as_array().unwrap().len(), 2);
 }
 
