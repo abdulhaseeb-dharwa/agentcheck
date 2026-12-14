@@ -1,0 +1,73 @@
+//! Fetcher limits. Defaults follow the v0.1.0 release plan.
+
+use std::time::Duration;
+
+/// Hard upper bound on redirects, whatever the config says.
+pub const MAX_REDIRECTS_CAP: u8 = 3;
+
+/// Limits and switches for one [`crate::Fetcher`].
+#[derive(Debug, Clone)]
+pub struct FetchConfig {
+    /// TCP + TLS connect timeout. Default 5 s.
+    pub connect_timeout: Duration,
+    /// Deadline for the whole fetch, redirects included. Default 10 s.
+    pub total_timeout: Duration,
+    /// Largest body accepted. Default 256 KiB.
+    pub max_body_bytes: usize,
+    /// Redirects to follow, each re-vetted. Default 0 (off); capped at 3.
+    pub max_redirects: u8,
+    /// `User-Agent` header sent.
+    pub user_agent: String,
+    pub(crate) escapes: Escapes,
+}
+
+/// Test-only escape hatches. Both stay `false` unless `test-util` is on.
+#[derive(Debug, Clone, Copy, Default)]
+pub(crate) struct Escapes {
+    pub(crate) allow_loopback: bool,
+    pub(crate) allow_http: bool,
+}
+
+impl Default for FetchConfig {
+    fn default() -> Self {
+        Self {
+            connect_timeout: Duration::from_secs(5),
+            total_timeout: Duration::from_secs(10),
+            max_body_bytes: 256 * 1024,
+            max_redirects: 0,
+            user_agent: concat!("agentcheck/", env!("CARGO_PKG_VERSION")).to_owned(),
+            escapes: Escapes::default(),
+        }
+    }
+}
+
+impl FetchConfig {
+    /// Redirects to follow, clamped to [`MAX_REDIRECTS_CAP`].
+    #[must_use]
+    pub fn redirect_limit(&self) -> u8 {
+        self.max_redirects.min(MAX_REDIRECTS_CAP)
+    }
+
+    /// Set how many redirects to follow (clamped to [`MAX_REDIRECTS_CAP`]).
+    #[must_use]
+    pub fn with_max_redirects(mut self, redirects: u8) -> Self {
+        self.max_redirects = redirects.min(MAX_REDIRECTS_CAP);
+        self
+    }
+
+    /// TEST ONLY: allow `127.0.0.0/8` and `::1`. Every other rule still applies.
+    #[cfg(feature = "test-util")]
+    #[must_use]
+    pub fn danger_allow_loopback(mut self) -> Self {
+        self.escapes.allow_loopback = true;
+        self
+    }
+
+    /// TEST ONLY: allow plain `http`.
+    #[cfg(feature = "test-util")]
+    #[must_use]
+    pub fn danger_allow_http(mut self) -> Self {
+        self.escapes.allow_http = true;
+        self
+    }
+}

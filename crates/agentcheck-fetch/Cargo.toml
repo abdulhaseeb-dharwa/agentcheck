@@ -1,0 +1,28 @@
+[package]
+name = "agentcheck-fetch"
+description = "Safe HTTPS fetcher with SSRF defences for agentcheck"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[features]
+## Test-only escape hatches (loopback + plain HTTP). Never enable in production builds.
+test-util = []
+
+[dependencies]
+reqwest = { version = "0.13", default-features = false, features = ["rustls"] }
+hickory-resolver = { version = "0.26", features = ["tokio"] }
+ipnet = "2"
+url.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+
+[lints]
+workspace = true
+
+[dev-dependencies]
+agentcheck-fetch = { path = ".", features = ["test-util"] }
+tokio = { workspace = true, features = ["rt-multi-thread", "macros"] }
