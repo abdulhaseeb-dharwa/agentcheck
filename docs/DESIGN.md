@@ -1,0 +1,122 @@
+# Design rules
+
+How agentcheck is put together, and the rules new code follows.
+**[CI]** marks a rule a CI job enforces. **[convention]** marks a rule held in review.
+
+## 1. Crate layering
+
+```
+agentcheck (CLI)
+  ├── agentcheck-card ──► agentcheck-core
+  ├── agentcheck-fetch
+  └── agentcheck-core
+```
+
+- `agentcheck-core` depends on no internal crate. It holds shared types only:
+  evidence, findings, outcomes, decisions. **[convention]**
+- `agentcheck-fetch` depends on no internal crate. It knows nothing about cards. **[convention]**
+- `agentcheck-card` depends only on `core`. It never fetches. **[convention]**
+- The `agentcheck` binary is the only crate that wires the others together, reads
+  files, prints, and picks exit codes. **[convention]**
+- Dependencies point down this tree only. A cycle is impossible in Cargo; a
+  sideways edge (`card` → `fetch`) needs a design note in the PR. **[convention]**
+- Later crates from the release plan (origin checks, signatures, policy) sit
+  between the libraries and the CLI and follow the same rules.
+
+## 2. I/O boundaries
+
+- `agentcheck-fetch` is the only crate that touches the network. **[convention]**
+- Library crates do no file I/O, read no environment, and print nothing.
+  Output goes through return values. **[CI]** for printing (`print_stdout`,
+  `print_stderr` lints); **[convention]** for files and environment.
+- Validation, normalization and hashing are pure: same bytes in, same report out.
+  This is what makes them easy to test and fuzz. **[convention]**
+- Async lives only where I/O does. `core` and `card` are synchronous. **[convention]**
+
+## 3. Errors
+
+- Library errors are typed enums built with `thiserror`, one per crate, in
+  `error.rs`. Messages are lowercase and name the value that failed. **[convention]**
+- No `unwrap`, `expect`, `panic!` or `dbg!` in library code. Tests may use them. **[CI]**
+- A bad card is not an error. `agentcheck-card::check` always returns a report,
+  and problems become `Finding`s with a JSON pointer path. **[convention]**
+- An error means the input could not be read at all (fetch failed, file too big).
+  The CLI maps it to exit code 3. **[convention]**
+- `anyhow` is not used. If the CLI ever needs it, it stays in the CLI. **[convention]**
+- Untrusted text in error messages and findings is clipped (200 chars). **[convention]**
+
+## 4. Public API
+
+- Keep the surface small: `lib.rs` re-exports what callers need; modules stay
+  private. **[convention]**
+- Enums callers match on, that may grow, are `#[non_exhaustive]`
+  (`EvidenceType`, `EvidenceStatus`, `FetchError` today). **[convention]**
+- Config types keep risky fields private, with builder methods. Escape hatches
+  for tests (`danger_allow_loopback`) exist only behind the `test-util` feature. **[convention]**
+- Public functions that return a value carry `#[must_use]`. **[CI]** (clippy pedantic)
+- Before 1.0, a breaking change bumps the minor version and is listed in
+  `CHANGELOG.md`. From 1.0, semver applies to every library crate. **[convention]**
+- The JSON report has its own `format_version`. Adding a field is fine; renaming
+  or removing one bumps it. **[convention]**
+
+## 5. Security defaults
+
+- Deny by default. Anything not explicitly allowed is refused. **[convention]**
+- The fetcher allows HTTPS only, refuses internal and special addresses in every
+  notation, resolves once and pins the connection, and re-vets every redirect.
+  The SSRF test suite must stay at 100%. **[CI]** (tests)
+- Every read is bounded: 5 s connect, 10 s total, 256 KiB body, 3 redirects at
+  most, 50 schema findings at most. New inputs get a limit too. **[convention]**
+- No proxy, cookies, referer or ambient credentials on outbound requests. **[convention]**
+- `unsafe` is forbidden in every crate. **[CI]**
+- Parsing rejects duplicate JSON keys, so two readers can't see different cards. **[convention]**
+- Security issues go through `SECURITY.md`, not public issues.
+
+## 6. Testing
+
+- Every crate has tests in `tests/`, one file per behaviour
+  (`ssrf_urls.rs`, `fetch_redirects.rs`). **[CI]** runs them on Linux, macOS, Windows.
+- Network tests use the local test server and scripted resolver in
+  `tests/common`; no test calls the internet. **[convention]**
+- A bug fix lands with a test that failed before it. **[convention]**
+- Fixtures live in `tests/fixtures` and also seed the fuzz corpus. **[convention]**
+- The `card_check` fuzz target must build on every PR. **[CI]** Long runs are
+  manual (`fuzz.yml`) until the repo is public.
+- `AGENTCHECK_CORPUS` points the corpus test at a folder of real cards. **[convention]**
+
+## 7. Size and style
+
+- No `.rs` file over 150 lines. **[CI]** (`scripts/check-file-length.sh`)
+- No function over 40 lines. **[CI]** (clippy `too_many_lines`)
+- Clippy pedantic with warnings as errors; rustfmt at width 100. **[CI]**
+- A file that nears 150 lines is split by responsibility, not by line count:
+  `fetcher.rs` drives hops, `hop.rs` sends one, `body.rs` reads it. **[convention]**
+- Each public item has a doc comment saying what it does and when it fails. **[convention]**
+
+## 8. Naming and module layout
+
+- Crates are `agentcheck-<area>`; the binary is `agentcheck`. **[convention]**
+- One concept per module, named for the noun it owns (`target`, `resolve`,
+  `version`). No `utils` or `helpers` modules. **[convention]**
+- `lib.rs` holds module declarations, re-exports and the crate's main entry
+  point, nothing else. **[convention]**
+- Types read as nouns (`Fetcher`, `CardReport`); functions as verbs
+  (`fetch`, `check`, `normalize`). **[convention]**
+
+## 9. Adding a crate or a dependency
+
+- Add a crate only when the plan names one, or when code has a separate reason
+  to change and a separate set of dependencies. **[convention]**
+- Before adding a dependency, check that std or an existing dependency can't do
+  it, turn off default features, and prefer well-maintained crates. **[convention]**
+- Unused dependencies fail CI. **[CI]** (`cargo machete`)
+- Licenses must be on the allow list, sources must be crates.io, and known
+  advisories fail CI. **[CI]** (`cargo deny`, `cargo audit`)
+- Shared versions go in `[workspace.dependencies]`. **[convention]**
+- The MSRV (1.88) moves only when a dependency forces it, noted in the CHANGELOG. **[CI]** (MSRV job)
+
+## 10. Commits and history
+
+- Each commit does one thing and its message says what changed. **[convention]**
+- No AI attribution in commits, PRs or files. **[convention]**
+- `main` is never rewritten; work lands through pull requests. **[convention]**

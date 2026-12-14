@@ -1,0 +1,9 @@
+schemas/a2a-agent-card-v0.3.0.json contains the AgentCard definition and the
+definitions it references, unchanged, from the A2A Protocol specification
+(https://github.com/a2aproject/A2A, specification/json/a2a.json at tag v0.3.0,
+commit 210f03d426e2f2fa92000e14ef0de3b7ba15aee5), licensed under the
+Apache License, Version 2.0. A root "$ref" was added.
+
+schemas/a2a-agent-card-v1.0.json is derived from specification/a2a.proto at
+tag v1.0.1 (commit 3303592588e388e62e0f69f701af531d2f4e3991) of the same
+project, also Apache License, Version 2.0.
