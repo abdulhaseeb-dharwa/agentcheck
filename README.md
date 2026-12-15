@@ -4,8 +4,9 @@ agentcheck inspects an AI agent by its A2A Agent Card and returns typed
 evidence about it. It never says an agent is "trusted"; it reports what it
 could and could not verify.
 
-**Status: v0.1.0 (card lint).** Fetch a card safely, validate it against a
-pinned A2A schema, and hash it reproducibly. Origin checks (v0.2), signatures
+**Status: v0.2.0 (origin and content).** Fetch a card safely, validate it
+against a pinned A2A schema, hash it reproducibly, check that the card and each
+endpoint sit inside the claimed domains, and flag risky content. Signatures
 (v0.3) and embedding (v0.4) follow; see the release plan.
 
 ## Usage
@@ -14,22 +15,34 @@ pinned A2A schema, and hash it reproducibly. Origin checks (v0.2), signatures
 agentcheck card https://agent.example.com/.well-known/agent-card.json
 agentcheck card --file card.json --json
 agentcheck card --file card.json --strict --schema 0.3.0
+agentcheck card https://agent.acme.com/.well-known/agent-card.json --domain acme.com
+agentcheck card <url> --domain acme.com --challenge TOKEN:VALUE
 ```
+
+`--domain acme.com` covers `acme.com` and every name under it, by whole labels,
+so `api.acme.com` matches and `notacme.com` or `acme.com.evil.net` don't.
+Without `--domain`, the claimed domain comes from `provider.url`, then the
+card's host, and a host outside it is a warning. A host outside a domain you
+pass is a failure. `--challenge` proves a host by a file at
+`/.well-known/agentmesh-challenge/<token>` or a TXT record at
+`_agentmesh-challenge.<host>` holding the value.
 
 | Exit code | Meaning |
 |---|---|
 | 0 | No failures (warnings allowed unless `--strict`) |
 | 1 | A check failed |
 | 2 | Warnings only, with `--strict` |
-| 3 | Fetch or input error |
+| 3 | Fetch, input or usage error |
 
 ## Crates
 
 | Crate | Job |
 |---|---|
 | `agentcheck-core` | Evidence, finding and decision types (AgentMesh v0.2 shape) |
-| `agentcheck-fetch` | HTTPS fetcher with SSRF defences |
+| `agentcheck-fetch` | HTTPS fetcher with SSRF defences, DNS TXT lookups |
 | `agentcheck-card` | A2A schema validation, normalized view, JCS SHA-256 |
+| `agentcheck-origin` | Per-host origin binding against claimed domains |
+| `agentcheck-lint` | Content flags: instruction-like text, confusables, outside URLs |
 | `agentcheck` | The CLI |
 
 ## What the fetcher refuses

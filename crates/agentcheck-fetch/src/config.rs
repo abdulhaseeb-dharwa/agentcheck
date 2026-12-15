@@ -18,6 +18,7 @@ pub struct FetchConfig {
     pub max_redirects: u8,
     /// `User-Agent` header sent.
     pub user_agent: String,
+    pub(crate) plain_text: bool,
     pub(crate) escapes: Escapes,
 }
 
@@ -36,6 +37,7 @@ impl Default for FetchConfig {
             max_body_bytes: 256 * 1024,
             max_redirects: 0,
             user_agent: concat!("agentcheck/", env!("CARGO_PKG_VERSION")).to_owned(),
+            plain_text: false,
             escapes: Escapes::default(),
         }
     }
@@ -52,6 +54,14 @@ impl FetchConfig {
     #[must_use]
     pub fn with_max_redirects(mut self, redirects: u8) -> Self {
         self.max_redirects = redirects.min(MAX_REDIRECTS_CAP);
+        self
+    }
+
+    /// Accept `text/plain` instead of JSON, for small proof files such as an
+    /// origin challenge. Every other rule still applies.
+    #[must_use]
+    pub fn accept_plain_text(mut self) -> Self {
+        self.plain_text = true;
         self
     }
 

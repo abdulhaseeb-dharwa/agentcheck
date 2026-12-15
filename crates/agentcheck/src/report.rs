@@ -26,7 +26,9 @@ pub struct Report {
     /// Validation, hash and normalized card.
     #[serde(flatten)]
     pub card: CardReport,
-    /// Evidence records. Empty in v0.1.0; origin evidence arrives in v0.2.0.
+    /// Domains the origin evidence was checked against.
+    pub claims: Vec<String>,
+    /// Origin evidence and content flags; empty when the card is not valid.
     pub evidence: Vec<EvidenceRecord>,
 }
 
@@ -43,6 +45,7 @@ impl Report {
             subject,
             source,
             card,
+            claims: Vec::new(),
             evidence: Vec::new(),
         }
     }

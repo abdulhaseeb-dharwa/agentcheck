@@ -20,7 +20,7 @@ pub trait Resolve: Send + Sync {
 }
 
 /// The default resolver: hickory with the system configuration.
-pub struct SystemResolver(TokioResolver);
+pub struct SystemResolver(pub(crate) TokioResolver);
 
 impl SystemResolver {
     /// Build from the system DNS configuration.
@@ -70,7 +70,7 @@ pub(crate) async fn resolve_and_vet(
     Ok(addrs)
 }
 
-fn dns_err(host: &str, message: &dyn std::fmt::Display) -> FetchError {
+pub(crate) fn dns_err(host: &str, message: &dyn std::fmt::Display) -> FetchError {
     FetchError::Dns {
         host: host.to_owned(),
         message: message.to_string(),

@@ -5,10 +5,13 @@ use reqwest::Response;
 use reqwest::header::{CONTENT_LENGTH, CONTENT_TYPE};
 
 /// Media types accepted for an Agent Card.
-const ALLOWED_TYPES: &[&str] = &["application/json", "application/a2a+json"];
+const JSON_TYPES: &[&str] = &["application/json", "application/a2a+json"];
+/// Media types accepted for a proof file.
+const TEXT_TYPES: &[&str] = &["text/plain"];
 
 /// The media type, lowercased and without parameters, if it is allowed.
-pub(crate) fn check_content_type(resp: &Response) -> Result<String, FetchError> {
+pub(crate) fn check_content_type(resp: &Response, plain_text: bool) -> Result<String, FetchError> {
+    let allowed = if plain_text { TEXT_TYPES } else { JSON_TYPES };
     let raw = resp
         .headers()
         .get(CONTENT_TYPE)
@@ -20,7 +23,7 @@ pub(crate) fn check_content_type(resp: &Response) -> Result<String, FetchError> 
         .unwrap_or("")
         .trim()
         .to_ascii_lowercase();
-    if ALLOWED_TYPES.contains(&essence.as_str()) {
+    if allowed.contains(&essence.as_str()) {
         Ok(essence)
     } else {
         Err(FetchError::ContentType(raw.to_owned()))

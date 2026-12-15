@@ -7,6 +7,8 @@ How agentcheck is put together, and the rules new code follows.
 
 ```
 agentcheck (CLI)
+  ├── agentcheck-lint ──► agentcheck-origin ──► agentcheck-core
+  ├── agentcheck-origin ──► agentcheck-core
   ├── agentcheck-card ──► agentcheck-core
   ├── agentcheck-fetch
   └── agentcheck-core
@@ -16,6 +18,13 @@ agentcheck (CLI)
   evidence, findings, outcomes, decisions. **[convention]**
 - `agentcheck-fetch` depends on no internal crate. It knows nothing about cards. **[convention]**
 - `agentcheck-card` depends only on `core`. It never fetches. **[convention]**
+- `agentcheck-origin` depends only on `core`. It decides whether a host is inside
+  the claimed domains and turns that into evidence; it never fetches. Proof files
+  and DNS TXT records are read by the CLI and passed in. **[convention]**
+- `agentcheck-lint` depends on `core` and `origin` (for the claimed domains). It
+  reads the card's JSON and returns findings; it never fetches. **[convention]**
+- A lint that would fire on most real cards is noise: skip it or make it `info`,
+  which never changes the outcome. **[convention]**
 - The `agentcheck` binary is the only crate that wires the others together, reads
   files, prints, and picks exit codes. **[convention]**
 - Dependencies point down this tree only. A cycle is impossible in Cargo; a
@@ -25,7 +34,9 @@ agentcheck (CLI)
 
 ## 2. I/O boundaries
 
-- `agentcheck-fetch` is the only crate that touches the network. **[convention]**
+- `agentcheck-fetch` is the only crate that touches the network, DNS TXT lookups
+  included. Plain-text bodies are accepted only when a caller opts in
+  (`accept_plain_text`, used for origin proof files). **[convention]**
 - Library crates do no file I/O, read no environment, and print nothing.
   Output goes through return values. **[CI]** for printing (`print_stdout`,
   `print_stderr` lints); **[convention]** for files and environment.
@@ -41,7 +52,7 @@ agentcheck (CLI)
 - A bad card is not an error. `agentcheck-card::check` always returns a report,
   and problems become `Finding`s with a JSON pointer path. **[convention]**
 - An error means the input could not be read at all (fetch failed, file too big).
-  The CLI maps it to exit code 3. **[convention]**
+  The CLI maps it to exit code 3, as it does a usage error. **[convention]**
 - `anyhow` is not used. If the CLI ever needs it, it stays in the CLI. **[convention]**
 - Untrusted text in error messages and findings is clipped (200 chars). **[convention]**
 
@@ -66,7 +77,10 @@ agentcheck (CLI)
   notation, resolves once and pins the connection, and re-vets every redirect.
   The SSRF test suite must stay at 100%. **[CI]** (tests)
 - Every read is bounded: 5 s connect, 10 s total, 256 KiB body, 3 redirects at
-  most, 50 schema findings at most. New inputs get a limit too. **[convention]**
+  most, 50 schema findings and 50 lint findings at most, 1 KiB proof files,
+  8 proved hosts and 32 TXT records per lookup. New inputs get a limit too. **[convention]**
+- Host matching is by whole labels on IDNA-normalized names; IP literals never
+  match a domain, and public suffixes can't be claimed. **[CI]** (look-alike tests)
 - No proxy, cookies, referer or ambient credentials on outbound requests. **[convention]**
 - `unsafe` is forbidden in every crate. **[CI]**
 - Parsing rejects duplicate JSON keys, so two readers can't see different cards. **[convention]**

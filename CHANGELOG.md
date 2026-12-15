@@ -1,5 +1,30 @@
 # Changelog
 
+## [0.2.0] - unreleased
+
+### Added
+- `agentcheck-origin`: per-host origin binding in the AgentMesh v0.2 evidence
+  shape (`card_origin_control`, `endpoint_origin_control`). Whole-label suffix
+  matching on IDNA-normalized hosts, public suffix list checks, IP literals and
+  cross-host redirects fail. Optional proof by a challenge file at
+  `/.well-known/agentmesh-challenge/<token>` or a `_agentmesh-challenge` TXT record.
+- `agentcheck-lint`: content flags for instruction-like text in names, descriptions
+  and examples, invisible and bidi characters, mixed scripts, confusable names,
+  URLs outside the claimed domains and look-alike hosts. Extension URIs are
+  skipped (they name a spec), and an icon URL outside the claimed domains is
+  info, not a warning.
+- `agentcheck-fetch`: DNS TXT lookups and an opt-in plain-text mode for proof files.
+- `agentcheck-core`: `reason` on evidence records, builder methods,
+  `Outcome::from_evidence`, and an `info` severity and evidence status that
+  never changes the outcome.
+- CLI: `--domain` (repeatable; `acme.com` covers it and its subdomains, as does
+  `*.acme.com`) and `--challenge TOKEN:VALUE`; claimed domains and evidence in human and `--json`
+  output (`claims`, `evidence`). Without `--domain`, claims come from
+  `provider.url`, then the card's host, and a mismatch is a warning, not a failure.
+
+### Changed
+- Usage errors now exit 3 instead of 2, so 2 keeps meaning "warnings only".
+
 ## [0.1.0] - unreleased
 
 ### Added

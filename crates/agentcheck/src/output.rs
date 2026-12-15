@@ -2,7 +2,7 @@
 
 use crate::exit;
 use crate::report::Report;
-use agentcheck_core::{Finding, Outcome, Severity};
+use agentcheck_core::{EvidenceRecord, EvidenceStatus, EvidenceType, Finding, Outcome, Severity};
 use anstyle::{AnsiColor, Style};
 use std::io::Write;
 
@@ -45,13 +45,46 @@ fn human(out: &mut impl Write, r: &Report) -> std::io::Result<()> {
             n.0, n.1, n.2
         )?;
     }
-    r.card.findings.iter().try_for_each(|f| finding(out, f))
+    r.card.findings.iter().try_for_each(|f| finding(out, f))?;
+    if !r.claims.is_empty() {
+        writeln!(out, "  {DIM}domains{DIM:#}  {}", r.claims.join(", "))?;
+    }
+    r.evidence.iter().try_for_each(|e| evidence(out, e))
+}
+
+fn evidence(out: &mut impl Write, e: &EvidenceRecord) -> std::io::Result<()> {
+    let (style, tag) = match e.status {
+        EvidenceStatus::Verified => (GREEN, "verified"),
+        EvidenceStatus::Failed => (RED, "failed"),
+        EvidenceStatus::Warning => (YELLOW, "warning"),
+        EvidenceStatus::Info => (DIM, "info"),
+        _ => (DIM, "not present"),
+    };
+    let what = match e.evidence_type {
+        EvidenceType::CardOriginControl => "card origin",
+        EvidenceType::EndpointOriginControl => "endpoint",
+        EvidenceType::ContentFlag => "content",
+        _ => "evidence",
+    };
+    let host = e
+        .host
+        .as_deref()
+        .map(|h| format!(" {h}"))
+        .unwrap_or_default();
+    let why = e.reason.as_deref().unwrap_or(&e.method);
+    let detail = e
+        .detail
+        .as_deref()
+        .map(|d| format!(": {d}"))
+        .unwrap_or_default();
+    writeln!(out, "  {style}{tag}{style:#} {what}{host} [{why}]{detail}")
 }
 
 fn finding(out: &mut impl Write, f: &Finding) -> std::io::Result<()> {
     let (style, tag) = match f.severity {
         Severity::Error => (RED, "error"),
         Severity::Warning => (YELLOW, "warning"),
+        Severity::Info => (DIM, "info"),
     };
     let path = if f.path.is_empty() { "/" } else { &f.path };
     writeln!(

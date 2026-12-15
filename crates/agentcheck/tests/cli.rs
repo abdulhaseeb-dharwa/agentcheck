@@ -51,7 +51,11 @@ fn json_report_has_the_documented_shape() {
     assert_eq!(v["schema_version"], "0.3.0");
     assert_eq!(v["source"]["kind"], "file");
     assert_eq!(v["card_sha256"].as_str().unwrap().len(), 64);
-    assert_eq!(v["evidence"], serde_json::json!([]));
+    assert_eq!(
+        v["claims"],
+        serde_json::json!(["*.example.com (from provider.url)"])
+    );
+    assert_eq!(v["evidence"].as_array().unwrap().len(), 2);
     assert_eq!(v["card"]["interfaces"].as_array().unwrap().len(), 2);
 }
 
@@ -86,9 +90,41 @@ fn findings_are_printed_with_paths() {
 
 #[test]
 fn usage_errors() {
-    assert_eq!(code(&["card"]), 2, "clap usage error");
+    assert_eq!(code(&["card"]), 3, "usage errors are input errors");
     assert_eq!(
         code(&["card", "--follow-redirects", "9", "https://example.com/"]),
-        2
+        3
+    );
+    assert_eq!(code(&["--version"]), 0);
+}
+
+#[test]
+fn bad_domains_and_challenges_are_usage_errors() {
+    let f = fixture("v0.3-origin-flags.json");
+    for bad in [
+        ["--domain", "*.github.io"],
+        ["--domain", "10.0.0.1"],
+        ["--challenge", "short:x"],
+    ] {
+        let out = run(&["card", "--file", &f, bad[0], bad[1]]);
+        assert_eq!(out.status.code(), Some(3), "{bad:?}");
+    }
+}
+
+#[test]
+fn human_output_lists_domains_and_evidence() {
+    let out = run(&["card", "--file", &fixture("v0.3-origin-flags.json")]);
+    let text = String::from_utf8(out.stdout).unwrap();
+    assert!(
+        text.contains("domains  *.acme.com (from provider.url)"),
+        "{text}"
+    );
+    assert!(
+        text.contains("verified endpoint api.acme.com [label_match]"),
+        "{text}"
+    );
+    assert!(
+        text.contains("warning endpoint acme-agent.fly.dev [outside_claimed_domains]"),
+        "{text}"
     );
 }
