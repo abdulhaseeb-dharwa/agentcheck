@@ -9,9 +9,17 @@ fn host(h: &str) -> HostName {
 }
 
 #[test]
-fn exact_scope_covers_only_the_domain() {
+fn bare_domain_covers_its_subdomains() {
     let claim: DomainClaim = "acme.com".parse().unwrap();
-    assert_eq!(claim.scope, Scope::Exact);
+    assert_eq!(claim, "*.acme.com".parse().unwrap());
+    assert!(claim.covers(&host("api.acme.com")));
+    assert!(!claim.covers(&host("notacme.com")));
+    assert!(!claim.covers(&host("acme.com.evil.net")));
+}
+
+#[test]
+fn exact_scope_covers_only_the_domain() {
+    let claim = DomainClaim::new("acme.com", Scope::Exact, ClaimSource::Given).unwrap();
     assert!(claim.covers(&host("acme.com")));
     assert!(!claim.covers(&host("api.acme.com")));
 }

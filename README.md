@@ -15,10 +15,12 @@ endpoint sit inside the claimed domains, and flag risky content. Signatures
 agentcheck card https://agent.example.com/.well-known/agent-card.json
 agentcheck card --file card.json --json
 agentcheck card --file card.json --strict --schema 0.3.0
-agentcheck card https://agent.acme.com/.well-known/agent-card.json --domain '*.acme.com'
+agentcheck card https://agent.acme.com/.well-known/agent-card.json --domain acme.com
 agentcheck card <url> --domain acme.com --challenge TOKEN:VALUE
 ```
 
+`--domain acme.com` covers `acme.com` and every name under it, by whole labels,
+so `api.acme.com` matches and `notacme.com` or `acme.com.evil.net` don't.
 Without `--domain`, the claimed domain comes from `provider.url`, then the
 card's host, and a host outside it is a warning. A host outside a domain you
 pass is a failure. `--challenge` proves a host by a file at

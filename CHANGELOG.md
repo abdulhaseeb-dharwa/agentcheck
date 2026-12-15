@@ -14,8 +14,8 @@
 - `agentcheck-fetch`: DNS TXT lookups and an opt-in plain-text mode for proof files.
 - `agentcheck-core`: `reason` on evidence records, builder methods, and
   `Outcome::from_evidence`.
-- CLI: `--domain` (repeatable, `acme.com` or `*.acme.com`) and
-  `--challenge TOKEN:VALUE`; claimed domains and evidence in human and `--json`
+- CLI: `--domain` (repeatable; `acme.com` covers it and its subdomains, as does
+  `*.acme.com`) and `--challenge TOKEN:VALUE`; claimed domains and evidence in human and `--json`
   output (`claims`, `evidence`). Without `--domain`, claims come from
   `provider.url`, then the card's host, and a mismatch is a warning, not a failure.
 

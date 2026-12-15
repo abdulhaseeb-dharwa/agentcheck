@@ -77,15 +77,13 @@ impl DomainClaim {
     }
 }
 
-/// `acme.com` is an exact claim; `*.acme.com` covers `acme.com` and below.
+/// `acme.com` and `*.acme.com` both cover `acme.com` and every name under it.
 impl FromStr for DomainClaim {
     type Err = OriginError;
 
     fn from_str(s: &str) -> Result<Self, Self::Err> {
-        match s.strip_prefix("*.") {
-            Some(rest) => Self::new(rest, Scope::Subdomains, ClaimSource::Given),
-            None => Self::new(s, Scope::Exact, ClaimSource::Given),
-        }
+        let domain = s.strip_prefix("*.").unwrap_or(s);
+        Self::new(domain, Scope::Subdomains, ClaimSource::Given)
     }
 }
 

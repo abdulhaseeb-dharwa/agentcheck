@@ -114,6 +114,17 @@ fn given_domains_turn_mismatches_into_failures() {
 }
 
 #[test]
+fn a_bare_domain_covers_its_subdomains() {
+    let (_, v) = json(&[&fixture("v0.3-origin-flags.json"), "--domain", "acme.com"]);
+    assert_eq!(v["claims"], serde_json::json!(["*.acme.com (given)"]));
+    let ends = by_type(&v, "endpoint_origin_control");
+    assert_eq!(
+        (&ends[0]["host"], &ends[0]["status"]),
+        (&"api.acme.com".into(), &"verified".into())
+    );
+}
+
+#[test]
 fn invalid_cards_get_no_evidence() {
     let (code, v) = json(&[&fixture("v1-invalid.json")]);
     assert_eq!(code, 1);
