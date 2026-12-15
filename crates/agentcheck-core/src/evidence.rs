@@ -61,6 +61,10 @@ pub struct EvidenceRecord {
     /// Host the record is about, if any.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub host: Option<String>,
+    /// Machine-readable reason for a non-verified status, for example
+    /// `outside_claimed_domains`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub reason: Option<String>,
     /// Human-readable detail.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub detail: Option<String>,
@@ -83,9 +87,31 @@ impl EvidenceRecord {
             method: method.into(),
             status,
             host: None,
+            reason: None,
             detail: None,
             verified_at: None,
             expires_at: None,
         }
+    }
+
+    /// Set the host the record is about.
+    #[must_use]
+    pub fn with_host(mut self, host: impl Into<String>) -> Self {
+        self.host = Some(host.into());
+        self
+    }
+
+    /// Set the machine-readable reason.
+    #[must_use]
+    pub fn with_reason(mut self, reason: impl Into<String>) -> Self {
+        self.reason = Some(reason.into());
+        self
+    }
+
+    /// Set the human-readable detail.
+    #[must_use]
+    pub fn with_detail(mut self, detail: impl Into<String>) -> Self {
+        self.detail = Some(detail.into());
+        self
     }
 }

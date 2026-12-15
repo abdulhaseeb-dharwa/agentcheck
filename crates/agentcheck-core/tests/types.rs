@@ -54,3 +54,36 @@ fn decision_names() {
     assert_eq!(serde_json::to_value(Decision::Ask).unwrap(), "ask");
     assert_eq!(serde_json::to_value(Decision::Deny).unwrap(), "deny");
 }
+
+#[test]
+fn builders_set_host_reason_and_detail() {
+    let r = EvidenceRecord::new(
+        EvidenceType::EndpointOriginControl,
+        "label_match",
+        EvidenceStatus::Failed,
+    )
+    .with_host("evil.net")
+    .with_reason("outside_claimed_domains")
+    .with_detail("not under acme.com");
+    let v = serde_json::to_value(r).unwrap();
+    assert_eq!(v["host"], "evil.net");
+    assert_eq!(v["reason"], "outside_claimed_domains");
+    assert_eq!(v["detail"], "not under acme.com");
+}
+
+#[test]
+fn outcome_from_evidence() {
+    let rec = |s| EvidenceRecord::new(EvidenceType::ContentFlag, "lint", s);
+    let none: [EvidenceRecord; 0] = [];
+    assert_eq!(Outcome::from_evidence(&none), Outcome::Pass);
+    let ok = [
+        rec(EvidenceStatus::Verified),
+        rec(EvidenceStatus::NotPresent),
+    ];
+    assert_eq!(Outcome::from_evidence(&ok), Outcome::Pass);
+    let warn = [rec(EvidenceStatus::Verified), rec(EvidenceStatus::Warning)];
+    assert_eq!(Outcome::from_evidence(&warn), Outcome::Warn);
+    let fail = [rec(EvidenceStatus::Warning), rec(EvidenceStatus::Failed)];
+    assert_eq!(Outcome::from_evidence(&fail), Outcome::Fail);
+    assert!(Outcome::Pass < Outcome::Warn && Outcome::Warn < Outcome::Fail);
+}
