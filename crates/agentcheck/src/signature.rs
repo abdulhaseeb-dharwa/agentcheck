@@ -39,25 +39,19 @@ pub async fn evidence(
     }
     let payloads = Payloads::new(raw);
     let now = OffsetDateTime::now_utc();
-    let mut fetched: HashMap<Url, Option<KeySet>> = HashMap::new();
+    let mut fetched: HashMap<Url, Result<KeySet, String>> = HashMap::new();
     let mut out = Vec::new();
     for sig in &list {
-        let fetched_keys;
-        let set = match keys {
-            Keys::Trusted(set) => Some(set),
-            Keys::Offline => None,
+        let (record, why) = match keys {
+            Keys::Trusted(set) => (sig.check(&payloads, Some(set), now), None),
+            Keys::Offline => (sig.check(&payloads, None, now), None),
             Keys::Fetch => {
-                fetched_keys = fetch_for(sig, &mut fetched).await;
-                fetched_keys.as_ref()
+                let got = fetch_for(sig, &mut fetched).await;
+                let record = sig.check(&payloads, got.as_ref().ok(), now);
+                (bind(record, claims, given), got.err())
             }
         };
-        let record = sig.check(&payloads, set, now);
-        let fetched_from_jku = matches!(keys, Keys::Fetch);
-        out.push(if fetched_from_jku {
-            bind(record, claims, given)
-        } else {
-            record
-        });
+        out.push(keys::explain(record, why.as_deref()));
     }
     if skipped {
         out.push(card::too_many());
@@ -71,18 +65,27 @@ fn key_url(sig: &CardSignature) -> Option<Url> {
 
 async fn fetch_for(
     sig: &CardSignature,
-    cache: &mut HashMap<Url, Option<KeySet>>,
-) -> Option<KeySet> {
-    let url = key_url(sig)?;
+    cache: &mut HashMap<Url, Result<KeySet, String>>,
+) -> Result<KeySet, String> {
+    let url = key_url(sig).ok_or_else(|| "no jku to fetch keys from".to_owned())?;
     if let Some(hit) = cache.get(&url) {
         return hit.clone();
     }
-    let set = keys::fetch(&url)
-        .await
-        .ok()
-        .and_then(|b| KeySet::parse(&b).ok());
+    let set = match keys::fetch(&url).await {
+        Ok(bytes) => KeySet::parse(&bytes)
+            .map_err(|e| format!("bad key set: {e}"))
+            .and_then(non_empty),
+        Err(e) => Err(format!("key fetch failed: {e}")),
+    };
     cache.insert(url, set.clone());
     set
+}
+
+fn non_empty(set: KeySet) -> Result<KeySet, String> {
+    if set.is_empty() {
+        return Err("the key set has no keys".to_owned());
+    }
+    Ok(set)
 }
 
 /// A verified signature whose key URL host no claim covers is downgraded.

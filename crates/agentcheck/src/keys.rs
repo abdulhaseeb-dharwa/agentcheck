@@ -1,6 +1,8 @@
 //! Reading key sets from disk and fetching them through the safe fetcher.
 
+use agentcheck_core::EvidenceRecord;
 use agentcheck_fetch::{FetchConfig, Fetcher};
+use agentcheck_sig::reason;
 use std::path::Path;
 use url::Url;
 
@@ -25,4 +27,21 @@ pub async fn fetch(url: &Url) -> Result<Vec<u8>, String> {
         .await
         .map_err(|e| e.to_string())?;
     Ok(fetched.body)
+}
+
+/// Longest explanation added to a record.
+const MAX_WHY: usize = 200;
+
+/// Add `why` to a `key_unavailable` record's detail, so a network failure
+/// and an empty key set read differently. Other records pass unchanged.
+pub fn explain(mut record: EvidenceRecord, why: Option<&str>) -> EvidenceRecord {
+    let unavailable = record.reason.as_deref() == Some(reason::KEY_UNAVAILABLE);
+    if let Some(why) = why.filter(|_| unavailable) {
+        let why: String = why.chars().take(MAX_WHY).collect();
+        record.detail = Some(match record.detail.take() {
+            Some(detail) => format!("{detail}; {why}"),
+            None => why,
+        });
+    }
+    record
 }

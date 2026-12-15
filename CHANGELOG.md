@@ -18,7 +18,9 @@
   and Web Bot Auth key directories.
 - CLI: card signature evidence (`not_signed` when there are none), `--keys`
   and `--no-key-fetch` on `card`, and `agentcheck request --from <file>` with
-  `--keys`, `--authority`, `--json` and `--strict`.
+  `--keys`, `--authority`, `--json` and `--strict`. A `key_unavailable`
+  record says why: no `jku` or `Signature-Agent`, a failed fetch, or a key
+  set with no usable keys.
 - Tests: RFC 7515 and RFC 8037 JWS vectors, the RFC 9421 B.2.6 Ed25519 vector
   through our request parser, and a negative suite (alg none, key confusion,
   wrong kid, expired, replayed nonce, wrong authority and more).

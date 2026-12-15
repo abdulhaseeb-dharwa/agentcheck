@@ -9,6 +9,7 @@ use agentcheck_sig::request::{
 use serde::Serialize;
 use std::path::Path;
 use time::OffsetDateTime;
+use url::Url;
 
 /// The report for one request.
 #[derive(Debug, Serialize)]
@@ -42,12 +43,13 @@ pub async fn check(
     let (record, source) = match inspect(&req) {
         Err(done) => (*done, None),
         Ok(signed) => {
-            let (keys, source) = load_keys(&signed, keys_file).await?;
+            let loaded = load_keys(&signed, keys_file).await?;
             let mut check = RequestCheck::new(OffsetDateTime::now_utc());
             if let Some(want) = expected {
                 check = check.expect_authority(want);
             }
-            (signed.verify(keys.as_ref(), &check), source)
+            let record = signed.verify(loaded.keys.as_ref(), &check);
+            (keys::explain(record, loaded.why.as_deref()), loaded.source)
         }
     };
     let evidence = vec![record];
@@ -62,22 +64,50 @@ pub async fn check(
     })
 }
 
-async fn load_keys(
-    signed: &SignedRequest,
-    keys_file: Option<&Path>,
-) -> Result<(Option<RequestKeys>, Option<String>), String> {
+/// Keys for one request, where they came from, and why there are none.
+struct Loaded {
+    keys: Option<RequestKeys>,
+    source: Option<String>,
+    why: Option<String>,
+}
+
+async fn load_keys(signed: &SignedRequest, keys_file: Option<&Path>) -> Result<Loaded, String> {
     if let Some(path) = keys_file {
         let mut keys = RequestKeys::default();
         keys.add_key_set(&keys::read(path)?)
             .map_err(|e| e.to_string())?;
-        return Ok((Some(keys), Some(path.display().to_string())));
+        let source = Some(path.display().to_string());
+        return Ok(Loaded {
+            keys: Some(keys),
+            source,
+            why: None,
+        });
     }
     let Some(source) = signed.key_sources().first() else {
-        return Ok((None, None));
+        let why = Some("no Signature-Agent to fetch keys from".to_owned());
+        return Ok(Loaded {
+            keys: None,
+            source: None,
+            why,
+        });
     };
-    let fetched = keys::fetch(source.url()).await.ok().and_then(|bytes| {
-        let mut keys = RequestKeys::default();
-        keys.add_key_set(&bytes).ok().map(|_| keys)
-    });
-    Ok((fetched, Some(source.url().to_string())))
+    let (keys, why) = match fetch_keys(source.url()).await {
+        Ok(keys) => (Some(keys), None),
+        Err(why) => (None, Some(why)),
+    };
+    let source = Some(source.url().to_string());
+    Ok(Loaded { keys, source, why })
+}
+
+async fn fetch_keys(url: &Url) -> Result<RequestKeys, String> {
+    let bytes = keys::fetch(url)
+        .await
+        .map_err(|e| format!("key fetch failed: {e}"))?;
+    let mut keys = RequestKeys::default();
+    keys.add_key_set(&bytes)
+        .map_err(|e| format!("bad key set: {e}"))?;
+    if keys.is_empty() {
+        return Err("the key set has no supported keys".to_owned());
+    }
+    Ok(keys)
 }

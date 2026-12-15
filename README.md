@@ -36,7 +36,8 @@ the protected header is read, and `kid` is required. Keys come from
 `--keys <jwks.json>`, or from the signature's `jku` (HTTPS, no redirects,
 64 KiB), whose host must be inside the claimed domains. A card with no
 signatures reports `not_signed`, which is not a failure. `--no-key-fetch`
-keeps a run offline.
+keeps a run offline. When no key could be found, `key_unavailable` says why
+(for example a failed fetch or a key set with no usable keys).
 
 Request signatures: `agentcheck request` reads a captured request (request
 line, headers, blank line, body) and checks its Web Bot Auth signature
