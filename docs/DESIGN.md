@@ -23,6 +23,8 @@ agentcheck (CLI)
   and DNS TXT records are read by the CLI and passed in. **[convention]**
 - `agentcheck-lint` depends on `core` and `origin` (for the claimed domains). It
   reads the card's JSON and returns findings; it never fetches. **[convention]**
+- A lint that would fire on most real cards is noise: skip it or make it `info`,
+  which never changes the outcome. **[convention]**
 - The `agentcheck` binary is the only crate that wires the others together, reads
   files, prints, and picks exit codes. **[convention]**
 - Dependencies point down this tree only. A cycle is impossible in Cargo; a

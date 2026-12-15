@@ -44,6 +44,8 @@ pub enum EvidenceStatus {
     NotPresent,
     /// Worth a human look, not a failure.
     Warning,
+    /// Context only; never changes the outcome.
+    Info,
     /// A failure an administrator acknowledged.
     Acknowledged,
 }

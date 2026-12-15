@@ -4,7 +4,7 @@ use crate::cli::OriginArgs;
 use crate::input::{Origin, Source};
 use crate::proof;
 use crate::report::Report;
-use agentcheck_core::{EvidenceRecord, EvidenceStatus, EvidenceType, Finding, Outcome};
+use agentcheck_core::{EvidenceRecord, EvidenceStatus, EvidenceType, Finding, Outcome, Severity};
 use agentcheck_origin::{Binder, CardFetch, DomainClaim, HostName, derive_claims, reason};
 use serde_json::Value;
 use time::OffsetDateTime;
@@ -87,7 +87,11 @@ fn card_fetch(source: &Source, origin: &Origin) -> Option<CardFetch> {
 
 fn content_flag(f: &Finding) -> EvidenceRecord {
     let path = if f.path.is_empty() { "/" } else { &f.path };
-    EvidenceRecord::new(EvidenceType::ContentFlag, "lint", EvidenceStatus::Warning)
+    let status = match f.severity {
+        Severity::Info => EvidenceStatus::Info,
+        Severity::Warning | Severity::Error => EvidenceStatus::Warning,
+    };
+    EvidenceRecord::new(EvidenceType::ContentFlag, "lint", status)
         .with_reason(f.code.clone())
         .with_detail(format!("{path}: {}", f.message))
 }

@@ -57,6 +57,7 @@ fn evidence(out: &mut impl Write, e: &EvidenceRecord) -> std::io::Result<()> {
         EvidenceStatus::Verified => (GREEN, "verified"),
         EvidenceStatus::Failed => (RED, "failed"),
         EvidenceStatus::Warning => (YELLOW, "warning"),
+        EvidenceStatus::Info => (DIM, "info"),
         _ => (DIM, "not present"),
     };
     let what = match e.evidence_type {
@@ -83,6 +84,7 @@ fn finding(out: &mut impl Write, f: &Finding) -> std::io::Result<()> {
     let (style, tag) = match f.severity {
         Severity::Error => (RED, "error"),
         Severity::Warning => (YELLOW, "warning"),
+        Severity::Info => (DIM, "info"),
     };
     let path = if f.path.is_empty() { "/" } else { &f.path };
     writeln!(

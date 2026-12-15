@@ -125,6 +125,17 @@ fn a_bare_domain_covers_its_subdomains() {
 }
 
 #[test]
+fn outside_icons_are_info_only() {
+    let (_, v) = json(&[&fixture("v1-spec-sample.json")]);
+    let icon = by_type(&v, "content_flag").into_iter().find(|f| {
+        f["detail"]
+            .as_str()
+            .is_some_and(|d| d.starts_with("/iconUrl"))
+    });
+    assert_eq!(icon.map(|f| f["status"].clone()), Some("info".into()));
+}
+
+#[test]
 fn invalid_cards_get_no_evidence() {
     let (code, v) = json(&[&fixture("v1-invalid.json")]);
     assert_eq!(code, 1);

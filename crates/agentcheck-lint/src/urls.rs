@@ -16,9 +16,17 @@ fn is_endpoint(pointer: &str) -> bool {
     })
 }
 
+/// Extension URIs name a spec; nothing is sent to them.
+fn is_extension_uri(pointer: &str) -> bool {
+    pointer
+        .strip_prefix("/capabilities/extensions/")
+        .and_then(|rest| rest.strip_suffix("/uri"))
+        .is_some_and(|index| index.bytes().all(|b| b.is_ascii_digit()))
+}
+
 /// Findings for every http(s) URL inside `text`.
 pub(crate) fn check(pointer: &str, text: &str, claims: &[DomainClaim]) -> Vec<Finding> {
-    if claims.is_empty() || is_endpoint(pointer) {
+    if claims.is_empty() || is_endpoint(pointer) || is_extension_uri(pointer) {
         return Vec::new();
     }
     candidates(text)
@@ -53,6 +61,10 @@ fn check_one(pointer: &str, raw: &str, claims: &[DomainClaim]) -> Option<Finding
         return Some(Finding::warning("lookalike_host", pointer, msg));
     }
     let msg = format!("URL host `{host}` is outside the agent's claimed domains");
+    if pointer == "/iconUrl" {
+        // Icons are often served from a CDN; worth knowing, not a warning.
+        return Some(Finding::info("external_url", pointer, msg));
+    }
     Some(Finding::warning("external_url", pointer, msg))
 }
 

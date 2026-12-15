@@ -7,6 +7,8 @@ use serde::{Deserialize, Serialize};
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Severity {
+    /// Context only; never changes the outcome.
+    Info,
     /// Worth a look; fails only under `--strict`.
     Warning,
     /// The check failed.
@@ -31,6 +33,12 @@ impl Finding {
     #[must_use]
     pub fn error(code: &str, path: impl Into<String>, message: impl Into<String>) -> Self {
         Self::make(Severity::Error, code, path.into(), message.into())
+    }
+
+    /// An info finding.
+    #[must_use]
+    pub fn info(code: &str, path: impl Into<String>, message: impl Into<String>) -> Self {
+        Self::make(Severity::Info, code, path.into(), message.into())
     }
 
     /// A warning finding.
@@ -69,6 +77,7 @@ impl Outcome {
             match finding.severity {
                 Severity::Error => return Outcome::Fail,
                 Severity::Warning => outcome = Outcome::Warn,
+                Severity::Info => {}
             }
         }
         outcome

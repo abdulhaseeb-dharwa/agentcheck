@@ -87,3 +87,11 @@ fn outcome_from_evidence() {
     assert_eq!(Outcome::from_evidence(&fail), Outcome::Fail);
     assert!(Outcome::Pass < Outcome::Warn && Outcome::Warn < Outcome::Fail);
 }
+
+#[test]
+fn info_never_changes_the_outcome() {
+    let info = Finding::info("note", "/iconUrl", "cdn");
+    assert_eq!(Outcome::from_findings([&info]), Outcome::Pass);
+    let rec = EvidenceRecord::new(EvidenceType::ContentFlag, "lint", EvidenceStatus::Info);
+    assert_eq!(Outcome::from_evidence([&rec]), Outcome::Pass);
+}

@@ -10,10 +10,13 @@
   `/.well-known/agentmesh-challenge/<token>` or a `_agentmesh-challenge` TXT record.
 - `agentcheck-lint`: content flags for instruction-like text in names, descriptions
   and examples, invisible and bidi characters, mixed scripts, confusable names,
-  URLs outside the claimed domains and look-alike hosts.
+  URLs outside the claimed domains and look-alike hosts. Extension URIs are
+  skipped (they name a spec), and an icon URL outside the claimed domains is
+  info, not a warning.
 - `agentcheck-fetch`: DNS TXT lookups and an opt-in plain-text mode for proof files.
-- `agentcheck-core`: `reason` on evidence records, builder methods, and
-  `Outcome::from_evidence`.
+- `agentcheck-core`: `reason` on evidence records, builder methods,
+  `Outcome::from_evidence`, and an `info` severity and evidence status that
+  never changes the outcome.
 - CLI: `--domain` (repeatable; `acme.com` covers it and its subdomains, as does
   `*.acme.com`) and `--challenge TOKEN:VALUE`; claimed domains and evidence in human and `--json`
   output (`claims`, `evidence`). Without `--domain`, claims come from
