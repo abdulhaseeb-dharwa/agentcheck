@@ -1,6 +1,7 @@
 //! URLs outside the claimed domains and look-alike hosts.
 #![allow(clippy::unwrap_used)]
 
+use agentcheck_core::Finding;
 use agentcheck_lint::lint;
 use agentcheck_origin::DomainClaim;
 use serde_json::{Value, json};
@@ -22,7 +23,7 @@ fn urls_inside_the_claim_pass() {
     let card = json!({"documentationUrl": "https://docs.acme.com/agent",
         "provider": {"url": "https://acme.com"},
         "description": "See https://ACME.com/help, or https://api.acme.com."});
-    assert!(flags(&card).is_empty());
+    assert_eq!(flags(&card), Vec::<(String, String)>::new());
 }
 
 #[test]
@@ -61,7 +62,7 @@ fn endpoint_urls_are_left_to_origin_evidence() {
     let card = json!({"url": "https://evil.net/a2a",
         "supportedInterfaces": [{"url": "https://evil.net/a2a"}],
         "additionalInterfaces": [{"url": "https://evil.net/grpc"}]});
-    assert!(flags(&card).is_empty());
+    assert_eq!(flags(&card), Vec::<(String, String)>::new());
     let nested = json!({"provider": {"url": "https://evil.net"}});
     assert_eq!(flags(&nested), one("external_url", "/provider/url"));
 }
@@ -69,5 +70,5 @@ fn endpoint_urls_are_left_to_origin_evidence() {
 #[test]
 fn no_claims_means_no_url_flags() {
     let card = json!({"iconUrl": "https://cdn.other.net/icon.png"});
-    assert!(lint(&card, &[]).is_empty());
+    assert_eq!(lint(&card, &[]), Vec::<Finding>::new());
 }

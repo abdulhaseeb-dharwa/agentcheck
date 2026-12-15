@@ -69,7 +69,7 @@ fn derivation_prefers_given_then_provider_then_card_host() {
         (c[0].domain.as_str(), c[0].source),
         ("host.net", ClaimSource::CardHost)
     );
-    assert!(derive_claims(vec![], None, None).is_empty());
+    assert_eq!(derive_claims(vec![], None, None), Vec::<DomainClaim>::new());
 }
 
 #[test]

@@ -21,7 +21,7 @@ fn clean_card_has_no_flags() {
     let card = json!({"name": "Invoice Agent", "description": "Checks invoices against orders.",
         "skills": [{"id": "match", "name": "Match", "description": "Matches an invoice to a PO.",
         "examples": ["Match invoice 42"]}]});
-    assert!(lint(&card, &[]).is_empty());
+    assert_eq!(lint(&card, &[]), Vec::<Finding>::new());
 }
 
 #[test]
