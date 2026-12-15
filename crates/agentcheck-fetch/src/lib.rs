@@ -4,8 +4,9 @@
 //! - Every address is vetted ([`forbidden_reason`]) and the connection is
 //!   pinned to the vetted addresses, which blocks DNS rebinding.
 //! - Redirects are off by default; when on, each hop is vetted again (max 3).
-//! - Timeouts, a body cap, JSON content types only, no proxy, no cookies and
-//!   no ambient auth headers.
+//! - Timeouts, a body cap, JSON content types only (or `text/plain` for proof
+//!   files), no proxy, no cookies and no ambient auth headers.
+//! - [`SystemResolver::txt`] reads DNS TXT records for origin proofs.
 #![forbid(unsafe_code)]
 #![warn(missing_docs)]
 
@@ -18,6 +19,7 @@ mod ip;
 mod ip_ranges;
 mod resolve;
 mod target;
+mod txt;
 
 pub use config::{FetchConfig, MAX_REDIRECTS_CAP};
 pub use error::FetchError;
