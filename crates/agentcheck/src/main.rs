@@ -1,12 +1,16 @@
 //! `agentcheck` command-line tool.
 #![forbid(unsafe_code)]
 
+mod args;
 mod cli;
 mod evidence;
 mod input;
+mod keys;
 mod output;
 mod proof;
 mod report;
+mod request;
+mod signature;
 
 use clap::Parser;
 use std::process::ExitCode;

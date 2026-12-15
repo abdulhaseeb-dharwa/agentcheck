@@ -12,6 +12,17 @@ pub struct Tool {
     version: &'static str,
 }
 
+impl Tool {
+    /// This build of agentcheck.
+    #[must_use]
+    pub fn current() -> Self {
+        Self {
+            name: "agentcheck",
+            version: env!("CARGO_PKG_VERSION"),
+        }
+    }
+}
+
 /// A full run report.
 #[derive(Debug, Serialize)]
 pub struct Report {
@@ -38,10 +49,7 @@ impl Report {
     pub fn new(subject: String, source: Origin, card: CardReport) -> Self {
         Self {
             format_version: REPORT_FORMAT_VERSION,
-            tool: Tool {
-                name: "agentcheck",
-                version: env!("CARGO_PKG_VERSION"),
-            },
+            tool: Tool::current(),
             subject,
             source,
             card,
