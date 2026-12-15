@@ -1,9 +1,10 @@
 //! Argument parsing and command dispatch.
 
 use crate::input::{self, Source};
-use crate::{exit, output, report::Report};
+use crate::{evidence, exit, output, report::Report};
 use agentcheck_card::SchemaVersion;
 use agentcheck_core::Outcome;
+use agentcheck_origin::{Challenge, DomainClaim};
 use clap::{Args, Parser, Subcommand, ValueEnum};
 use std::path::PathBuf;
 
@@ -17,7 +18,7 @@ pub struct Cli {
 
 #[derive(Debug, Subcommand)]
 enum Command {
-    /// Validate and hash an Agent Card from a URL or a file.
+    /// Validate an Agent Card from a URL or a file and report origin and content evidence.
     Card(CardArgs),
 }
 
@@ -41,6 +42,23 @@ struct CardArgs {
     /// Redirects to follow (each re-vetted), 0 to 3.
     #[arg(long, default_value_t = 0, value_parser = clap::value_parser!(u8).range(0..=3))]
     follow_redirects: u8,
+    #[command(flatten)]
+    origin: OriginArgs,
+}
+
+/// Which domains the agent belongs to, and how to prove other hosts.
+#[derive(Debug, Clone, Args)]
+pub struct OriginArgs {
+    /// Domain the agent belongs to: `acme.com` (that host) or `*.acme.com`
+    /// (it and every name under it). Repeatable. Default: the registrable
+    /// domain of `provider.url`, else of the card host.
+    #[arg(long = "domain", value_name = "DOMAIN")]
+    pub domains: Vec<DomainClaim>,
+    /// AgentMesh-style challenge `TOKEN:VALUE` for hosts outside those
+    /// domains: checked at `https://<host>/.well-known/agentmesh-challenge/TOKEN`,
+    /// then as a TXT record at `_agentmesh-challenge.<host>`.
+    #[arg(long, value_name = "TOKEN:VALUE")]
+    pub challenge: Option<Challenge>,
 }
 
 #[derive(Debug, Clone, Copy, ValueEnum)]
@@ -75,7 +93,8 @@ pub async fn run(cli: Cli) -> u8 {
         Err(e) => output::input_error(&subject, &e.to_string(), args.json),
         Ok(loaded) => {
             let card = agentcheck_card::check(&loaded.bytes, args.schema.version());
-            let report = Report::new(subject, loaded.origin, card);
+            let mut report = Report::new(subject, loaded.origin, card);
+            evidence::attach(&mut report, &source, &loaded.bytes, &args.origin).await;
             output::report(&report, args.json);
             exit_code(report.card.outcome, args.strict)
         }

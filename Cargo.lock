@@ -4,22 +4,26 @@ version = 4
 
 [[package]]
 name = "agentcheck"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "agentcheck-card",
  "agentcheck-core",
  "agentcheck-fetch",
+ "agentcheck-lint",
+ "agentcheck-origin",
  "anstream",
  "anstyle",
  "clap",
  "serde",
  "serde_json",
+ "time",
  "tokio",
+ "url",
 ]
 
 [[package]]
 name = "agentcheck-card"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "agentcheck-core",
  "jsonschema",
@@ -32,7 +36,7 @@ dependencies = [
 
 [[package]]
 name = "agentcheck-core"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "serde",
  "serde_json",
@@ -41,7 +45,7 @@ dependencies = [
 
 [[package]]
 name = "agentcheck-fetch"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "agentcheck-fetch",
  "hickory-resolver",
@@ -49,6 +53,28 @@ dependencies = [
  "reqwest",
  "thiserror",
  "tokio",
+ "url",
+]
+
+[[package]]
+name = "agentcheck-lint"
+version = "0.2.0"
+dependencies = [
+ "agentcheck-core",
+ "agentcheck-origin",
+ "serde_json",
+ "unicode-security",
+ "url",
+]
+
+[[package]]
+name = "agentcheck-origin"
+version = "0.2.0"
+dependencies = [
+ "agentcheck-core",
+ "psl",
+ "thiserror",
+ "time",
  "url",
 ]
 
@@ -1286,6 +1312,21 @@ dependencies = [
 ]
 
 [[package]]
+name = "psl"
+version = "2.1.279"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "88286b9288524f2cdb712ba7ad86955745bab536a600e93adde907f7a2abcc22"
+dependencies = [
+ "psl-types",
+]
+
+[[package]]
+name = "psl-types"
+version = "2.0.11"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "33cb294fe86a74cbcf50d4445b37da762029549ebeea341421c7c70370f86cac"
+
+[[package]]
 name = "quinn"
 version = "0.11.12"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2066,6 +2107,31 @@ name = "unicode-ident"
 version = "1.0.27"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "a2c754d6c33795a1c324727428e5a7dedb5b06195f9890bdbcba760d3e246563"
+
+[[package]]
+name = "unicode-normalization"
+version = "0.1.26"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "75cd3fb03d5288b3ba9a1ee103ac7e9cbb59f0b03d64f8ddfcc04dd42758a85d"
+dependencies = [
+ "tinyvec",
+]
+
+[[package]]
+name = "unicode-script"
+version = "0.5.9"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "aa04c955db05429d464c74d495c1ee677e1866e783a4c3747f9c0cef7756cabf"
+
+[[package]]
+name = "unicode-security"
+version = "0.1.3"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "4a23f3d0a5f302dbfdc8c5303c943c325e67cb478611bf1f44fb4c1520c64eb7"
+dependencies = [
+ "unicode-normalization",
+ "unicode-script",
+]
 
 [[package]]
 name = "untrusted"
