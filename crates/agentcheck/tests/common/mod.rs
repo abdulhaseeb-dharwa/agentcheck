@@ -7,6 +7,10 @@ use ed25519_dalek::{Signer as _, SigningKey};
 use serde_json::{Value, json};
 use std::path::PathBuf;
 use std::process::{Command, Output};
+use std::sync::atomic::{AtomicUsize, Ordering};
+
+/// Numbers each written file, so tests running in parallel never share one.
+static NEXT: AtomicUsize = AtomicUsize::new(0);
 
 fn key() -> SigningKey {
     SigningKey::from_bytes(&[5; 32])
@@ -25,11 +29,14 @@ pub fn json(args: &[&str]) -> (i32, Value) {
     )
 }
 
-/// Write `bytes` to a fresh file under the temp directory.
+/// Write `bytes` to a new file under the temp directory. Each call gets its
+/// own file: tests run in parallel and would otherwise read each other's
+/// half-written files.
 pub fn write(name: &str, bytes: &[u8]) -> String {
     let dir = std::env::temp_dir().join(format!("agentcheck-cli-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
-    let path: PathBuf = dir.join(name);
+    let n = NEXT.fetch_add(1, Ordering::Relaxed);
+    let path: PathBuf = dir.join(format!("{n}-{name}"));
     std::fs::write(&path, bytes).unwrap();
     path.display().to_string()
 }
