@@ -7,6 +7,7 @@ How agentcheck is put together, and the rules new code follows.
 
 ```
 agentcheck (CLI)
+  ├── agentcheck-sig ──► agentcheck-core
   ├── agentcheck-lint ──► agentcheck-origin ──► agentcheck-core
   ├── agentcheck-origin ──► agentcheck-core
   ├── agentcheck-card ──► agentcheck-core
@@ -23,6 +24,11 @@ agentcheck (CLI)
   and DNS TXT records are read by the CLI and passed in. **[convention]**
 - `agentcheck-lint` depends on `core` and `origin` (for the claimed domains). It
   reads the card's JSON and returns findings; it never fetches. **[convention]**
+- `agentcheck-sig` depends only on `core`. It verifies card JWS and Web Bot Auth
+  request signatures from bytes it is given; key sets are fetched by the CLI
+  and passed in. Request signature parsing is Cloudflare's `web-bot-auth`
+  crate; the window, authority and nonce checks are ours, against a clock the
+  caller passes. **[convention]**
 - A lint that would fire on most real cards is noise: skip it or make it `info`,
   which never changes the outcome. **[convention]**
 - The `agentcheck` binary is the only crate that wires the others together, reads
@@ -36,7 +42,9 @@ agentcheck (CLI)
 
 - `agentcheck-fetch` is the only crate that touches the network, DNS TXT lookups
   included. Plain-text bodies are accepted only when a caller opts in
-  (`accept_plain_text`, used for origin proof files). **[convention]**
+  (`accept_plain_text`, used for origin proof files), and key-set media types
+  only when a caller opts in (`accept_key_set`, used for `jku` and key
+  directories). **[convention]**
 - Library crates do no file I/O, read no environment, and print nothing.
   Output goes through return values. **[CI]** for printing (`print_stdout`,
   `print_stderr` lints); **[convention]** for files and environment.
@@ -127,7 +135,7 @@ agentcheck (CLI)
 - Licenses must be on the allow list, sources must be crates.io, and known
   advisories fail CI. **[CI]** (`cargo deny`, `cargo audit`)
 - Shared versions go in `[workspace.dependencies]`. **[convention]**
-- The MSRV (1.88) moves only when a dependency forces it, noted in the CHANGELOG. **[CI]** (MSRV job)
+- The MSRV (1.95) moves only when a dependency forces it, noted in the CHANGELOG. **[CI]** (MSRV job)
 
 ## 10. Commits and history
 

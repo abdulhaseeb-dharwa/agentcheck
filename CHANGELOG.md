@@ -1,5 +1,31 @@
 # Changelog
 
+## [0.3.0] - unreleased
+
+### Added
+- `agentcheck-sig`: signed Agent Cards. Each JWS in `signatures` is verified
+  over the JCS (RFC 8785) canonical card, as served and with empty defaults
+  removed (A2A section 8.4). `EdDSA` and `ES256` only (`none`, HMAC and RSA are
+  refused), protected header only, `kid` required, `jku` must be `https`,
+  `crit` is refused, `exp` is honoured. Evidence type `card_signature`.
+- `agentcheck-sig`: Web Bot Auth. RFC 9421 HTTP Message Signatures tagged
+  `web-bot-auth`, parsed and verified with Cloudflare's `web-bot-auth` crate;
+  `created`, `expires`, validity length, `@authority` and replayed nonces are
+  checked here against an injected clock. Evidence type `key_possession`,
+  method `web_bot_auth`. A bounded in-memory nonce store and an `.http`
+  request parser are included.
+- `agentcheck-fetch`: an opt-in key-set mode (`accept_key_set`) for JWK Sets
+  and Web Bot Auth key directories.
+- CLI: card signature evidence (`not_signed` when there are none), `--keys`
+  and `--no-key-fetch` on `card`, and `agentcheck request --from <file>` with
+  `--keys`, `--authority`, `--json` and `--strict`.
+- Tests: RFC 7515 and RFC 8037 JWS vectors, the RFC 9421 B.2.6 Ed25519 vector
+  through our request parser, and a negative suite (alg none, key confusion,
+  wrong kid, expired, replayed nonce, wrong authority and more).
+
+### Changed
+- MSRV 1.88 to 1.95, forced by `sfv` 0.16, which `web-bot-auth` 0.9 needs.
+
 ## [0.2.0] - unreleased
 
 ### Added
