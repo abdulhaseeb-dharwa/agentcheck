@@ -15,6 +15,7 @@ mod error;
 mod host;
 mod proof;
 pub mod reason;
+mod shared;
 
 pub use bind::{Binder, CardFetch, VALIDITY};
 pub use claim::{ClaimSource, DomainClaim, Scope, derive_claims};

@@ -103,7 +103,8 @@ impl fmt::Display for DomainClaim {
 }
 
 /// The claims to check against: the given ones if any, else the provider
-/// URL's registrable domain, else the card host's. Unusable sources are skipped.
+/// URL's registrable domain, else the card host's. Unusable sources are
+/// skipped, and so is a provider URL on a shared site such as github.com.
 #[must_use]
 pub fn derive_claims(
     given: Vec<DomainClaim>,
@@ -115,7 +116,8 @@ pub fn derive_claims(
     }
     let provider = provider_url
         .and_then(|u| Url::parse(u).ok())
-        .and_then(|u| DomainClaim::registrable(&u, ClaimSource::ProviderUrl).ok());
+        .and_then(|u| DomainClaim::registrable(&u, ClaimSource::ProviderUrl).ok())
+        .filter(|c| !crate::shared::is_shared(c.domain.as_str()));
     let card = || card_url.and_then(|u| DomainClaim::registrable(u, ClaimSource::CardHost).ok());
     provider.or_else(card).into_iter().collect()
 }

@@ -98,3 +98,20 @@ fn mismatch_with_a_derived_claim_is_a_warning() {
         Some("not under *.acme.com (from provider.url)")
     );
 }
+
+#[test]
+fn provider_url_on_a_shared_site_falls_back_to_the_card_host() {
+    let card = Url::parse("https://papertrade.pages.dev/.well-known/agent-card.json").unwrap();
+    for provider in [
+        "https://github.com/someone/repo",
+        "https://gitlab.com/x",
+        "https://x.com/y",
+    ] {
+        let c = derive_claims(vec![], Some(provider), Some(&card));
+        assert_eq!(
+            (c[0].domain.as_str(), c[0].source),
+            ("papertrade.pages.dev", ClaimSource::CardHost),
+            "{provider}"
+        );
+    }
+}
