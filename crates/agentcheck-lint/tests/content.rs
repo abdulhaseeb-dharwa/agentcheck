@@ -73,6 +73,12 @@ fn mixed_script_words_are_flagged() {
     assert!(has(&card, "mixed_script", "/name"));
     let fine = json!({"name": "Agent 東京 Café", "description": "Резюме за день"});
     assert!(!codes(&fine).iter().any(|(c, _)| c == "mixed_script"));
+    // A hyphenated compound is two words, each in one script.
+    let compound = json!({"description": "Создание AI-агента и API/сервиса"});
+    assert!(!codes(&compound).iter().any(|(c, _)| c == "mixed_script"));
+    // A look-alike hidden next to punctuation is still caught.
+    let tricky = json!({"description": "visit раypal-login.com"});
+    assert!(has(&tricky, "mixed_script", "/description"));
 }
 
 #[test]

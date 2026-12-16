@@ -30,7 +30,14 @@ fn alg_none_is_refused() {
 fn hmac_and_rsa_are_not_on_the_allowlist() {
     for alg in ["HS256", "RS256", "ES384", "PS256"] {
         let entry = sign(&card(), &json!({"alg": alg, "kid": "k1"}));
-        failed(vec![entry], &[ed_jwk("k1")], "unsupported_algorithm");
+        let out = check(
+            &signed(card(), vec![entry]),
+            Some(&key_set(&[ed_jwk("k1")])),
+        );
+        assert_eq!(out[0].status, S::Warning, "{alg} is never verified");
+        assert_eq!(out[0].reason.as_deref(), Some("unsupported_algorithm"));
+        let detail = out[0].detail.clone().unwrap_or_default();
+        assert!(detail.contains(&format!("alg={alg}")), "{detail}");
     }
 }
 

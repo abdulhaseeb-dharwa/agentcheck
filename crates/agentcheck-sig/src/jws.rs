@@ -96,6 +96,15 @@ impl Header {
     }
 }
 
+/// The `alg` a protected header names, even one outside the allowlist, so a
+/// refusal can say which algorithm it was.
+#[must_use]
+pub fn alg_name(protected: &str) -> Option<String> {
+    let bytes = URL_SAFE_NO_PAD.decode(protected).ok()?;
+    let raw: RawHeader = serde_json::from_slice(&bytes).ok()?;
+    raw.alg.map(|a| a.chars().take(32).collect())
+}
+
 /// Check `sig` over `input` with `key` under `alg`.
 ///
 /// # Errors

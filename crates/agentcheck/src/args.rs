@@ -62,7 +62,8 @@ pub struct CardArgs {
 pub struct OriginArgs {
     /// Domain the agent belongs to, with every name under it: `acme.com`
     /// (same as `*.acme.com`). Repeatable. Default: the registrable domain
-    /// of `provider.url`, else of the card host.
+    /// of `provider.url` (unless on a shared site such as github.com), else
+    /// of the card host.
     #[arg(long = "domain", value_name = "DOMAIN")]
     pub domains: Vec<DomainClaim>,
     /// AgentMesh-style challenge `TOKEN:VALUE` for hosts outside those

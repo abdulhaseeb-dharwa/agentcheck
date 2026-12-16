@@ -41,6 +41,7 @@ pub async fn attach(
     let given = !args.domains.is_empty();
     evidence.extend(signature::evidence(&raw, &claims, given, keys).await);
     report.claims = claims.iter().map(ToString::to_string).collect();
+    report.card.findings.extend(failures(&evidence));
     report.card.outcome = report.card.outcome.max(Outcome::from_evidence(&evidence));
     report.evidence = evidence;
 }
@@ -103,4 +104,27 @@ fn content_flag(f: &Finding) -> EvidenceRecord {
     EvidenceRecord::new(EvidenceType::ContentFlag, "lint", status)
         .with_reason(f.code.clone())
         .with_detail(format!("{path}: {}", f.message))
+}
+
+/// Code of the finding added for each failed or expired evidence record.
+pub const EVIDENCE_FAILED: &str = "evidence_failed";
+
+/// A finding for each failed or expired record, so a card that fails on
+/// evidence alone still says why in `findings`.
+fn failures(evidence: &[EvidenceRecord]) -> Vec<Finding> {
+    let bad =
+        |e: &&EvidenceRecord| matches!(e.status, EvidenceStatus::Failed | EvidenceStatus::Expired);
+    let kind = |e: &EvidenceRecord| serde_json::to_value(e.evidence_type).ok();
+    let line = |e: &EvidenceRecord| {
+        let kind = kind(e).and_then(|v| v.as_str().map(str::to_owned));
+        let why = e.reason.as_deref().unwrap_or("failed");
+        let detail = e.detail.as_deref().map(|d| format!(" ({d})"));
+        format!(
+            "{}: {why}{}",
+            kind.unwrap_or_default(),
+            detail.unwrap_or_default()
+        )
+    };
+    let found = |e: &EvidenceRecord| Finding::error(EVIDENCE_FAILED, "", line(e));
+    evidence.iter().filter(bad).map(found).collect()
 }

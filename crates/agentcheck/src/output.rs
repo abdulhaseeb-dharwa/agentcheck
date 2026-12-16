@@ -1,5 +1,6 @@
 //! Human and JSON output.
 
+use crate::evidence::EVIDENCE_FAILED;
 use crate::exit;
 use crate::report::Report;
 use crate::request::RequestReport;
@@ -73,7 +74,9 @@ fn human(out: &mut impl Write, r: &Report) -> std::io::Result<()> {
             n.0, n.1, n.2
         )?;
     }
-    r.card.findings.iter().try_for_each(|f| finding(out, f))?;
+    // Failed evidence is printed below as evidence, not twice.
+    let mut shown = r.card.findings.iter().filter(|f| f.code != EVIDENCE_FAILED);
+    shown.try_for_each(|f| finding(out, f))?;
     if !r.claims.is_empty() {
         writeln!(out, "  {DIM}domains{DIM:#}  {}", r.claims.join(", "))?;
     }

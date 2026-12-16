@@ -43,9 +43,21 @@ impl Resolve for SystemResolver {
                 .0
                 .lookup_ip(fqdn.as_str())
                 .await
-                .map_err(|e| e.to_string())?;
+                .map_err(|e| describe(&e))?;
             Ok(lookup.iter().collect())
         })
+    }
+}
+
+/// A lookup error in plain words. Hickory reports only the last query it
+/// tried (often AAAA), which reads as if IPv4 was never asked.
+fn describe(e: &hickory_resolver::net::NetError) -> String {
+    if e.is_nx_domain() {
+        "the name does not exist".to_owned()
+    } else if e.is_no_records_found() {
+        "no A or AAAA records".to_owned()
+    } else {
+        e.to_string()
     }
 }
 
