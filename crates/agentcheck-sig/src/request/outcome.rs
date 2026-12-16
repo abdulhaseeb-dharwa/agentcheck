@@ -27,7 +27,7 @@ pub(super) fn failure(e: &ImplementationError) -> EvidenceRecord {
     let (status, why) = match e {
         ImplementationError::NoSuchKey => (EvidenceStatus::Failed, reason::UNKNOWN_KEY),
         ImplementationError::UnsupportedAlgorithm(_) => {
-            (EvidenceStatus::Failed, reason::UNSUPPORTED_ALG)
+            (EvidenceStatus::Warning, reason::UNSUPPORTED_ALG)
         }
         ImplementationError::AlgorithmMismatch => (EvidenceStatus::Failed, reason::KEY_MISMATCH),
         ImplementationError::FailedToVerify(_)

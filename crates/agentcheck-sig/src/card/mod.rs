@@ -73,6 +73,7 @@ impl CardSignature {
     ) -> EvidenceRecord {
         let header = match &self.header {
             Ok(h) => h,
+            Err(why) if *why == reason::UNSUPPORTED_ALG => return self.unchecked_alg(),
             Err(why) => return fail(EvidenceStatus::Failed, why),
         };
         let mut record = self.check_header(header, payloads, keys, now);
@@ -83,6 +84,14 @@ impl CardSignature {
             record.detail = Some(format!("kid={} alg={}", header.kid, header.alg.as_str()));
         }
         record
+    }
+
+    /// An algorithm agentcheck cannot check is a warning, not a failure:
+    /// being unable to check a signature does not show that it is forged.
+    fn unchecked_alg(&self) -> EvidenceRecord {
+        let alg = jws::alg_name(&self.protected).unwrap_or_default();
+        fail(EvidenceStatus::Warning, reason::UNSUPPORTED_ALG)
+            .with_detail(format!("alg={alg} is not checked by agentcheck"))
     }
 
     fn check_header(
