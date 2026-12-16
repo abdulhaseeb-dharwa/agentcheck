@@ -178,7 +178,6 @@ name = "agentcheck-tower"
 version = "0.3.1"
 dependencies = [
  "agentcheck-client",
- "agentcheck-core",
  "agentcheck-inspect",
  "agentcheck-policy",
  "agentcheck-sig",

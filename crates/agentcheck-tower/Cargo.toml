@@ -18,7 +18,6 @@ tower-service = "0.3"
 
 [dev-dependencies]
 agentcheck-client = { workspace = true, default-features = false }
-agentcheck-core.workspace = true
 agentcheck-sig.workspace = true
 tokio = { workspace = true, features = ["rt", "macros"] }
 tower = { version = "0.5", default-features = false, features = ["util"] }
