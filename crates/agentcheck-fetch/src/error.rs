@@ -72,7 +72,42 @@ impl From<reqwest::Error> for FetchError {
         if err.is_timeout() {
             FetchError::Timeout
         } else {
-            FetchError::Transport(err.to_string())
+            FetchError::Transport(chain(&err))
         }
+    }
+}
+
+/// The error and its causes, joined, so "error sending request" comes with
+/// the reason underneath it (refused, reset, TLS).
+fn chain(err: &dyn std::error::Error) -> String {
+    let mut text = err.to_string();
+    let mut source = err.source();
+    while let Some(cause) = source {
+        let line = cause.to_string();
+        if !text.contains(&line) {
+            text.push_str(": ");
+            text.push_str(&line);
+        }
+        source = cause.source();
+    }
+    text
+}
+
+#[cfg(test)]
+mod tests {
+    use super::chain;
+    use std::io::{Error, ErrorKind};
+
+    #[derive(Debug, thiserror::Error)]
+    #[error("error sending request")]
+    struct Outer(#[source] Error);
+
+    #[test]
+    fn causes_are_kept() {
+        let err = Outer(Error::new(
+            ErrorKind::ConnectionRefused,
+            "connection refused",
+        ));
+        assert_eq!(chain(&err), "error sending request: connection refused");
     }
 }
