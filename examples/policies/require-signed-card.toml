@@ -1,0 +1,7 @@
+# Client side: only send to agents whose card carries a verified
+# signature, and stop if anything about the card looks off.
+default = "allow"
+on_warning = "deny"
+
+[require]
+signed_card = true
