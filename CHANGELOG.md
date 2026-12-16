@@ -1,5 +1,28 @@
 # Changelog
 
+## [0.3.1] - unreleased
+
+Fixes found by scanning 137 public Agent Cards with 0.3.0.
+
+### Fixed
+- A card or request signed with an algorithm agentcheck does not check (such
+  as RS256) is now an `unsupported_algorithm` warning naming the algorithm,
+  not a failure. It is still never verified.
+- A `provider.url` on a shared site (github.com, gitlab.com, huggingface.co,
+  x.com and a few more) is no longer used as the claimed domain; the card
+  host is used instead.
+- Mixed-script words are split at punctuation and dashes, so a hyphenated
+  compound such as `AI-агента` is not flagged. Look-alikes next to
+  punctuation are still caught.
+- Schema messages shorten a long quoted value instead of cutting off the
+  verdict, such as `is not of type "object"`.
+- Connection errors now include their cause (refused, reset, TLS), not only
+  "error sending request".
+- DNS failures say "the name does not exist" or "no A or AAAA records"
+  instead of naming only the AAAA query.
+- A card that fails on evidence alone (such as a bad signature) now has an
+  `evidence_failed` finding in JSON output, so `findings` says why.
+
 ## [0.3.0] - unreleased
 
 ### Added

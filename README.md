@@ -24,15 +24,17 @@ agentcheck request --from request.http --authority shop.example
 
 `--domain acme.com` covers `acme.com` and every name under it, by whole labels,
 so `api.acme.com` matches and `notacme.com` or `acme.com.evil.net` don't.
-Without `--domain`, the claimed domain comes from `provider.url`, then the
-card's host, and a host outside it is a warning. A host outside a domain you
+Without `--domain`, the claimed domain comes from `provider.url` (skipped on
+shared sites such as github.com), then the card's host, and a host outside it
+is a warning. A host outside a domain you
 pass is a failure. `--challenge` proves a host by a file at
 `/.well-known/agentmesh-challenge/<token>` or a TXT record at
 `_agentmesh-challenge.<host>` holding the value.
 
 Card signatures: each JWS in the card's `signatures` is checked over the JCS
-canonical card (A2A section 8.4). Only `EdDSA` and `ES256` are accepted, only
-the protected header is read, and `kid` is required. Keys come from
+canonical card (A2A section 8.4). Only `EdDSA` and `ES256` are checked; any
+other algorithm is an `unsupported_algorithm` warning (never verified), `none`
+is a failure, only the protected header is read, and `kid` is required. Keys come from
 `--keys <jwks.json>`, or from the signature's `jku` (HTTPS, no redirects,
 64 KiB), whose host must be inside the claimed domains. A card with no
 signatures reports `not_signed`, which is not a failure. `--no-key-fetch`
