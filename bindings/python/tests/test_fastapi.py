@@ -9,7 +9,7 @@ from agentcheck.fastapi import AgentVerifier
 from agentcheck.httpx import AgentAuth
 
 SIGNER = Signer(bytes([6] * 32), "https://agent.example/keys")
-POLICY = "[require]\nsigned_request = true"
+POLICY = 'default = "allow"\n[require]\nsigned_request = true'
 
 
 def client() -> TestClient:
@@ -45,3 +45,15 @@ def test_checker_blocks_a_target_the_policy_denies():
     with pytest.raises(Blocked) as err:
         client().get("/rooms", auth=auth)
     assert err.value.verdict.reason == "signed_card_required"
+
+
+def test_verify_agent_refuses_unsigned_requests():
+    from agentcheck.fastapi import verify_agent
+
+    app = FastAPI()
+
+    @app.get("/")
+    def root(verdict: Verdict = Depends(verify_agent)):
+        return {}
+
+    assert TestClient(app).get("/").status_code == 403

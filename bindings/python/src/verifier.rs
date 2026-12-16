@@ -18,7 +18,7 @@ pub struct Verifier {
 
 #[pymethods]
 impl Verifier {
-    /// `policy` is policy TOML (allow everyone when `None`); `keys` is a
+    /// `policy` is policy TOML (deny everyone when `None`); `keys` is a
     /// key directory to trust instead of fetching keys; `authority` is the
     /// host (and port) signatures must be made for.
     #[new]

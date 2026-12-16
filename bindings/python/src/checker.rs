@@ -13,7 +13,7 @@ pub struct CardChecker {
 
 #[pymethods]
 impl CardChecker {
-    /// `policy` is policy TOML (allow everyone when `None`).
+    /// `policy` is policy TOML (deny every target when `None`).
     #[new]
     #[pyo3(signature = (policy=None))]
     fn new(policy: Option<&str>) -> PyResult<Self> {

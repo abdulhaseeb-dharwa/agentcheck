@@ -3,7 +3,7 @@
 //! A policy is a small TOML file:
 //!
 //! ```toml
-//! default = "deny"          # when no rule matches: allow, deny or ask
+//! default = "deny"          # when no rule matches (deny if left out)
 //! on_warning = "ask"        # optional: when any evidence is a warning
 //!
 //! [require]
@@ -37,7 +37,8 @@ pub use verdict::Verdict;
 
 use agentcheck_origin::DomainClaim;
 
-/// A parsed policy. [`Policy::default`] allows everything that does not fail.
+/// A parsed policy. Like a file with no `default`, [`Policy::default`]
+/// denies every agent: deny by default.
 #[derive(Debug, Clone)]
 pub struct Policy {
     default: Decision,
@@ -62,7 +63,7 @@ struct Rule {
 impl Default for Policy {
     fn default() -> Self {
         Self {
-            default: Decision::Allow,
+            default: Decision::Deny,
             on_warning: None,
             require: Require::default(),
             rules: Vec::new(),

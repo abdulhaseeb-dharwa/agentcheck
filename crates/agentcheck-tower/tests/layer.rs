@@ -65,7 +65,8 @@ async fn unsigned_request_is_refused_when_signing_is_required() {
 
 #[tokio::test]
 async fn signed_request_passes_a_signing_requirement() {
-    let res = send(&layer("[require]\nsigned_request = true"), signed()).await;
+    let policy = "default = \"allow\"\n[require]\nsigned_request = true";
+    let res = send(&layer(policy), signed()).await;
     assert_eq!(res.status(), StatusCode::OK);
 }
 

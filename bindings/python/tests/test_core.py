@@ -12,7 +12,7 @@ def signer() -> Signer:
     return Signer(bytes([5] * 32), AGENT)
 
 
-def verifier(policy=None) -> Verifier:
+def verifier(policy='default = "allow"') -> Verifier:
     return Verifier(policy, keys=signer().key_directory(), authority="shop.example")
 
 

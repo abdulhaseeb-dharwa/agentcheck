@@ -54,3 +54,13 @@ fn decision_names_are_snake_case() {
     let v = p.judge(None, None, Vec::new());
     assert_eq!(v.decision, Decision::Deny);
 }
+
+#[test]
+fn policy_without_a_default_denies() {
+    let v = Policy::parse("").unwrap().judge(None, None, Vec::new());
+    assert_eq!(v.decision, Decision::Deny);
+    assert_eq!(
+        Policy::default().judge(None, None, Vec::new()).decision,
+        Decision::Deny
+    );
+}

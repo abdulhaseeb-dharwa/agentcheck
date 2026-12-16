@@ -24,7 +24,7 @@ pub struct Require {
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct PolicyFile {
-    #[serde(default = "allow")]
+    #[serde(default = "deny")]
     default: Decision,
     #[serde(default)]
     on_warning: Option<Decision>,
@@ -42,8 +42,8 @@ struct RuleFile {
     decision: Decision,
 }
 
-fn allow() -> Decision {
-    Decision::Allow
+fn deny() -> Decision {
+    Decision::Deny
 }
 
 impl Policy {

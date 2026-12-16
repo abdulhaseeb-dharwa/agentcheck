@@ -19,7 +19,7 @@ from fastapi import HTTPException, Request
 
 from . import Verdict, Verifier
 
-__all__ = ["AgentVerifier", "verify_agent"]
+__all__ = ["SIGNED_AGENTS_ONLY", "AgentVerifier", "verify_agent"]
 
 
 class AgentVerifier:
@@ -43,5 +43,10 @@ class AgentVerifier:
         return verdict
 
 
-verify_agent = AgentVerifier()
-"""Allows every agent and fetches signers' keys; it records what it found."""
+SIGNED_AGENTS_ONLY = 'default = "allow"\n[require]\nsigned_request = true\n'
+"""The policy behind ``verify_agent``: any agent whose signature verifies."""
+
+verify_agent = AgentVerifier(SIGNED_AGENTS_ONLY)
+"""Lets in agents whose Web Bot Auth signature verifies with keys fetched
+from their ``Signature-Agent`` directory; refuses the rest with 403. Use
+``AgentVerifier(policy)`` to decide by key id or operator."""

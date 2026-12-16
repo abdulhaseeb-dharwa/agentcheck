@@ -28,8 +28,8 @@ decision = "deny"
 "#;
 
 #[test]
-fn default_policy_allows_unsigned_but_denies_failures() {
-    let p = Policy::default();
+fn failed_evidence_is_denied_even_when_the_default_allows() {
+    let p = Policy::parse("default = \"allow\"").unwrap();
     let unsigned = record(EvidenceType::KeyPossession, EvidenceStatus::NotPresent);
     assert_eq!(
         p.judge(None, None, vec![unsigned]).decision,
@@ -84,7 +84,8 @@ fn warning_uses_on_warning_when_no_rule_matches() {
 
 #[test]
 fn required_signatures_deny_when_missing() {
-    let p = Policy::parse("[require]\nsigned_request = true\nsigned_card = true").unwrap();
+    let p = "default = \"allow\"\n[require]\nsigned_request = true\nsigned_card = true";
+    let p = Policy::parse(p).unwrap();
     let v = p.judge(None, None, Vec::new());
     assert_eq!(v.reason, reason::SIGNED_REQUEST_REQUIRED);
     let v = p.judge(None, None, vec![signed()]);
@@ -100,7 +101,7 @@ fn required_signatures_deny_when_missing() {
 fn verdict_serializes_with_snake_case_decision() {
     let v = Policy::default().judge(Some("k1".into()), None, vec![signed()]);
     let json = serde_json::to_value(&v).unwrap();
-    assert_eq!(json["decision"], "allow");
+    assert_eq!(json["decision"], "deny");
     assert_eq!(json["keyid"], "k1");
     assert!(json.get("operator").is_none());
 }
