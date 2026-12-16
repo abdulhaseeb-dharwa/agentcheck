@@ -10,7 +10,6 @@ dependencies = [
  "agentcheck-core",
  "agentcheck-fetch",
  "agentcheck-inspect",
- "agentcheck-lint",
  "agentcheck-origin",
  "agentcheck-sig",
  "anstream",
