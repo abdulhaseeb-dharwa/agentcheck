@@ -1,1 +1,7 @@
 /target
+/bindings/python/target
+__pycache__/
+*.so
+*.pyd
+.venv/
+/dist

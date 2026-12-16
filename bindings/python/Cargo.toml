@@ -1,0 +1,44 @@
+[package]
+name = "agentcheck-py"
+description = "Python bindings for agentcheck: verify signed agents in FastAPI, sign and check in httpx"
+version = "0.3.1"
+edition = "2024"
+rust-version = "1.95"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/abdulhaseeb-dharwa/agentcheck"
+publish = false
+
+# Built by maturin into the `agentcheck._native` extension, in its own
+# workspace so `cargo test --workspace` at the root never needs Python.
+[workspace]
+
+[lib]
+name = "agentcheck_native"
+crate-type = ["cdylib"]
+test = false
+doctest = false
+
+[dependencies]
+agentcheck-client = { path = "../../crates/agentcheck-client", default-features = false }
+agentcheck-inspect = { path = "../../crates/agentcheck-inspect" }
+agentcheck-policy = { path = "../../crates/agentcheck-policy" }
+agentcheck-sig = { path = "../../crates/agentcheck-sig" }
+http = "1"
+pyo3 = { version = "0.30", features = ["abi3-py39", "generate-import-lib"] }
+serde_json = "1"
+time = "0.3"
+tokio = { version = "1", features = ["rt-multi-thread"] }
+
+[lints.rust]
+# pyo3's macros expand to unsafe code; this crate writes none itself.
+unsafe_code = "deny"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
+pedantic = { level = "warn", priority = -1 }
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+dbg_macro = "deny"
+module_name_repetitions = "allow"
+needless_pass_by_value = "allow"
