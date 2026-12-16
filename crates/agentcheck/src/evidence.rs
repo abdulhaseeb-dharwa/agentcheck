@@ -4,11 +4,10 @@ use crate::args::OriginArgs;
 use crate::input::{Origin, Source};
 use crate::proof;
 use crate::report::Report;
-use crate::signature::{self, Keys};
-use agentcheck_core::{EvidenceRecord, EvidenceStatus, EvidenceType, Finding, Outcome, Severity};
-use agentcheck_origin::{Binder, CardFetch, DomainClaim, HostName, derive_claims, reason};
+use agentcheck_core::{EvidenceRecord, EvidenceStatus, Finding, Outcome};
+use agentcheck_inspect::card::{CardKeys, content_flags, origin_evidence, signature_evidence};
+use agentcheck_origin::{CardFetch, HostName, derive_claims, reason};
 use serde_json::Value;
-use time::OffsetDateTime;
 use url::Url;
 
 /// Add claims, origin evidence, content flags and signature evidence to
@@ -18,7 +17,7 @@ pub async fn attach(
     source: &Source,
     bytes: &[u8],
     args: &OriginArgs,
-    keys: Keys<'_>,
+    keys: CardKeys<'_>,
 ) {
     let (Some(card), Ok(raw)) = (&report.card.card, agentcheck_card::parse(bytes)) else {
         return;
@@ -28,39 +27,18 @@ pub async fn attach(
     let requested = fetch.as_ref().map(|f| &f.requested);
     let claims = derive_claims(args.domains.clone(), provider, requested);
     let urls: Vec<&str> = card.interfaces.iter().map(|i| i.url.as_str()).collect();
-    let mut evidence = origin(&claims, fetch.as_ref(), &urls, &[]);
+    let mut evidence = origin_evidence(&claims, fetch.as_ref(), &urls, &[]);
     if let Some(challenge) = &args.challenge {
         let proofs = proof::prove(challenge, &outside(&evidence)).await;
-        evidence = origin(&claims, fetch.as_ref(), &urls, &proofs);
+        evidence = origin_evidence(&claims, fetch.as_ref(), &urls, &proofs);
     }
-    evidence.extend(
-        agentcheck_lint::lint(&raw, &claims)
-            .iter()
-            .map(content_flag),
-    );
+    evidence.extend(content_flags(&raw, &claims));
     let given = !args.domains.is_empty();
-    evidence.extend(signature::evidence(&raw, &claims, given, keys).await);
+    evidence.extend(signature_evidence(&raw, &claims, given, keys).await);
     report.claims = claims.iter().map(ToString::to_string).collect();
     report.card.findings.extend(failures(&evidence));
     report.card.outcome = report.card.outcome.max(Outcome::from_evidence(&evidence));
     report.evidence = evidence;
-}
-
-fn origin(
-    claims: &[DomainClaim],
-    fetch: Option<&CardFetch>,
-    urls: &[&str],
-    proofs: &[agentcheck_origin::HostProof],
-) -> Vec<EvidenceRecord> {
-    let now = OffsetDateTime::now_utc();
-    let binder = Binder {
-        claims,
-        proofs,
-        now,
-    };
-    let mut out = vec![binder.card(fetch)];
-    out.extend(binder.endpoints(urls.iter().copied()));
-    out
 }
 
 /// Hosts that no claim covered, so a proof could bind them.
@@ -93,17 +71,6 @@ fn card_fetch(source: &Source, origin: &Origin) -> Option<CardFetch> {
             .filter_map(|u| Url::parse(u).ok())
             .collect(),
     })
-}
-
-fn content_flag(f: &Finding) -> EvidenceRecord {
-    let path = if f.path.is_empty() { "/" } else { &f.path };
-    let status = match f.severity {
-        Severity::Info => EvidenceStatus::Info,
-        Severity::Warning | Severity::Error => EvidenceStatus::Warning,
-    };
-    EvidenceRecord::new(EvidenceType::ContentFlag, "lint", status)
-        .with_reason(f.code.clone())
-        .with_detail(format!("{path}: {}", f.message))
 }
 
 /// Code of the finding added for each failed or expired evidence record.

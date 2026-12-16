@@ -9,6 +9,7 @@ dependencies = [
  "agentcheck-card",
  "agentcheck-core",
  "agentcheck-fetch",
+ "agentcheck-inspect",
  "agentcheck-lint",
  "agentcheck-origin",
  "agentcheck-sig",
@@ -58,6 +59,26 @@ dependencies = [
  "thiserror",
  "tokio",
  "url",
+]
+
+[[package]]
+name = "agentcheck-inspect"
+version = "0.3.1"
+dependencies = [
+ "agentcheck-card",
+ "agentcheck-core",
+ "agentcheck-fetch",
+ "agentcheck-lint",
+ "agentcheck-origin",
+ "agentcheck-sig",
+ "base64",
+ "ed25519-dalek",
+ "http",
+ "serde_json",
+ "time",
+ "tokio",
+ "url",
+ "web-bot-auth",
 ]
 
 [[package]]

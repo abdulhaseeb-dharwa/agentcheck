@@ -2,9 +2,9 @@
 
 use crate::args::{CardArgs, RequestArgs};
 use crate::input::{self, Source};
-use crate::signature::Keys;
 use crate::{evidence, exit, keys, output, report::Report};
 use agentcheck_core::Outcome;
+use agentcheck_inspect::card::CardKeys;
 use agentcheck_sig::KeySet;
 use clap::{Parser, Subcommand};
 use std::path::Path;
@@ -50,9 +50,9 @@ async fn card(args: CardArgs) -> u8 {
             let card = agentcheck_card::check(&loaded.bytes, args.schema.version());
             let mut report = Report::new(subject, loaded.origin, card);
             let keys = match (&keys, args.no_key_fetch) {
-                (Some(set), _) => Keys::Trusted(set),
-                (None, true) => Keys::Offline,
-                (None, false) => Keys::Fetch,
+                (Some(set), _) => CardKeys::Trusted(set),
+                (None, true) => CardKeys::Offline,
+                (None, false) => CardKeys::Fetch,
             };
             evidence::attach(&mut report, &source, &loaded.bytes, &args.origin, keys).await;
             output::report(&report, args.json);
