@@ -22,7 +22,7 @@ pub(crate) fn check(pointer: &str, text: &str, is_name: bool) -> Vec<Finding> {
         out.push(Finding::warning("invisible_characters", pointer, msg));
     }
     let words = || {
-        text.split_whitespace()
+        text.split(is_separator)
             .filter(|w| w.chars().any(char::is_alphabetic))
     };
     if let Some(word) = words().find(|w| !w.is_single_script()) {
@@ -34,6 +34,12 @@ pub(crate) fn check(pointer: &str, text: &str, is_name: bool) -> Vec<Finding> {
         out.push(Finding::warning("confusable_name", pointer, msg));
     }
     out
+}
+
+/// Spaces, ASCII punctuation and dashes end a word, so a hyphenated
+/// compound such as `AI-агента` is two single-script words.
+fn is_separator(c: char) -> bool {
+    c.is_whitespace() || c.is_ascii_punctuation() || matches!(c, '\u{2010}'..='\u{2015}')
 }
 
 /// A non-ASCII word whose confusable skeleton is plain ASCII letters.
