@@ -4,7 +4,7 @@ version = 4
 
 [[package]]
 name = "agentcheck-card"
-version = "0.3.1"
+version = "0.4.0"
 dependencies = [
  "agentcheck-core",
  "jsonschema",
@@ -17,7 +17,7 @@ dependencies = [
 
 [[package]]
 name = "agentcheck-client"
-version = "0.3.1"
+version = "0.4.0"
 dependencies = [
  "agentcheck-core",
  "agentcheck-inspect",
@@ -37,7 +37,7 @@ dependencies = [
 
 [[package]]
 name = "agentcheck-core"
-version = "0.3.1"
+version = "0.4.0"
 dependencies = [
  "serde",
  "time",
@@ -45,7 +45,7 @@ dependencies = [
 
 [[package]]
 name = "agentcheck-fetch"
-version = "0.3.1"
+version = "0.4.0"
 dependencies = [
  "hickory-resolver",
  "ipnet",
@@ -57,7 +57,7 @@ dependencies = [
 
 [[package]]
 name = "agentcheck-inspect"
-version = "0.3.1"
+version = "0.4.0"
 dependencies = [
  "agentcheck-card",
  "agentcheck-core",
@@ -73,7 +73,7 @@ dependencies = [
 
 [[package]]
 name = "agentcheck-lint"
-version = "0.3.1"
+version = "0.4.0"
 dependencies = [
  "agentcheck-core",
  "agentcheck-origin",
@@ -84,7 +84,7 @@ dependencies = [
 
 [[package]]
 name = "agentcheck-origin"
-version = "0.3.1"
+version = "0.4.0"
 dependencies = [
  "agentcheck-core",
  "psl",
@@ -95,7 +95,7 @@ dependencies = [
 
 [[package]]
 name = "agentcheck-policy"
-version = "0.3.1"
+version = "0.4.0"
 dependencies = [
  "agentcheck-core",
  "agentcheck-origin",
@@ -106,7 +106,7 @@ dependencies = [
 
 [[package]]
 name = "agentcheck-py"
-version = "0.3.1"
+version = "0.4.0"
 dependencies = [
  "agentcheck-client",
  "agentcheck-inspect",
@@ -121,7 +121,7 @@ dependencies = [
 
 [[package]]
 name = "agentcheck-sig"
-version = "0.3.1"
+version = "0.4.0"
 dependencies = [
  "agentcheck-core",
  "base64",

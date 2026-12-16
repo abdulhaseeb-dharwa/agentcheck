@@ -4,11 +4,55 @@ agentcheck inspects an AI agent by its A2A Agent Card and returns typed
 evidence about it. It never says an agent is "trusted"; it reports what it
 could and could not verify.
 
-**Status: v0.3.0 (signatures).** Fetch a card safely, validate it against a
-pinned A2A schema, hash it reproducibly, check that the card and each endpoint
-sit inside the claimed domains, flag risky content, verify signed cards (JWS)
-and verify Web Bot Auth signatures on HTTP requests. Embedding (v0.4) follows;
-see the release plan.
+**Status: v0.4.0 (embed and client).** Fetch a card safely, validate it
+against a pinned A2A schema, hash it reproducibly, check that the card and
+each endpoint sit inside the claimed domains, flag risky content, verify
+signed cards (JWS) and verify Web Bot Auth signatures on HTTP requests. Since
+0.4, embed it: a tower layer and a FastAPI dependency let only the agents a
+policy allows into a server, and a client signs an agent's requests and
+checks the other agent's card before talking to it.
+
+## Two ways to use it
+
+- **Servers** add `agentcheck-tower` (axum, any tower stack) or
+  `agentcheck.fastapi.verify_agent` (Python). Each request's signature is
+  verified, a [policy](#policy) decides allow, deny or ask, denied agents get
+  403, and the handler gets the verdict.
+- **Agents** call through `agentcheck-client` (a `reqwest-middleware`
+  layer) or `agentcheck.httpx.AgentAuth` (Python). It checks the target's
+  card by policy, refuses targets the policy denies, and signs each request.
+
+Runnable examples: [`examples/axum`](examples/axum) and
+[`examples/fastapi`](examples/fastapi). A Rust agent and a Python agent each
+get into both servers.
+
+## Policy
+
+A small TOML file. Anything not allowed is denied, including when `default`
+is left out.
+
+```toml
+default = "ask"             # when no rule matches: allow, deny or ask
+on_warning = "deny"         # optional: when any evidence is a warning
+
+[require]
+signed_request = true       # a verified Web Bot Auth signature
+signed_card = false         # a verified card signature (client side)
+
+[[agent]]
+operator = "example.com"    # signer's key directory host, subdomains included
+decision = "allow"
+
+[[agent]]
+keyid = "poqkLGiymh_W0uP6PZFw-dvez3QJT5SolqXBCW38r0U"
+decision = "deny"
+```
+
+Failed or expired evidence is always denied. Then `require`, then `keyid`
+rules, then `operator` rules (in file order), then `on_warning`, then
+`default`. The operator is only known when the signature verified with keys
+fetched from that host's key directory (servers), or when the target was
+reached over HTTPS (agents). See [`examples/policies`](examples/policies).
 
 ## Usage
 
@@ -64,7 +108,12 @@ the signer's `/.well-known/http-message-signatures-directory`.
 | `agentcheck-origin` | Per-host origin binding against claimed domains |
 | `agentcheck-lint` | Content flags: instruction-like text, confusables, outside URLs |
 | `agentcheck-sig` | Signed cards (JWS) and Web Bot Auth request signatures (RFC 9421) |
+| `agentcheck-inspect` | The checks that fetch: a card with all its evidence, a request with its signer's keys (cached) |
+| `agentcheck-policy` | TOML policy: evidence in, allow, deny or ask out |
+| `agentcheck-tower` | Tower layer for servers: verify, judge, 403 or pass the verdict on |
+| `agentcheck-client` | For agents: sign requests, check the target's card, `reqwest-middleware` adapter |
 | `agentcheck` | The CLI |
+| `bindings/python` | The `agentcheck` Python package (FastAPI dependency, httpx auth), built with maturin |
 
 ## What the fetcher refuses
 
@@ -105,6 +154,16 @@ cargo clippy --workspace --all-targets --all-features -- -D warnings
 ./scripts/check-file-length.sh
 cargo +nightly fuzz run card_check   # needs cargo-fuzz
 AGENTCHECK_CORPUS=/path/to/cards cargo test -p agentcheck-card --test corpus
+```
+
+The Python package is its own Cargo workspace, so the commands above never
+need Python. To build and test it (see [`bindings/python`](bindings/python)):
+
+```sh
+cd bindings/python
+python -m venv .venv && . .venv/bin/activate
+pip install maturin && maturin develop --release --extras test
+pytest tests ../../examples/fastapi
 ```
 
 ## License
