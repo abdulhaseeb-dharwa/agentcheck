@@ -22,6 +22,17 @@ fn tampered_card_fails() {
     let (code, v) = json(&["card", "--file", &card, "--keys", &jwks(), "--json"]);
     let sig = v["evidence"].as_array().unwrap().last().unwrap().clone();
     assert_eq!((code, sig["reason"].as_str()), (1, Some("bad_signature")));
+    let finding = &v["findings"][0];
+    assert_eq!(finding["code"], "evidence_failed", "{v:#}");
+    assert!(
+        finding["message"]
+            .as_str()
+            .unwrap()
+            .starts_with("card_signature: bad_signature")
+    );
+    let text = run(&["card", "--file", &card, "--keys", &jwks()]);
+    let text = String::from_utf8(text.stdout).unwrap();
+    assert!(!text.contains("evidence_failed"), "{text}");
 }
 
 #[test]
