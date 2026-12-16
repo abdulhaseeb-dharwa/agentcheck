@@ -60,7 +60,7 @@ async fn unsigned_request_is_refused_when_signing_is_required() {
         .unwrap();
     let res = send(&layer("[require]\nsigned_request = true"), req).await;
     assert_eq!(res.status(), StatusCode::FORBIDDEN);
-    assert!(res.body().is_empty());
+    assert_eq!(res.body(), "");
 }
 
 #[tokio::test]
