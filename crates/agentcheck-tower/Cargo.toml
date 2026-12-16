@@ -1,0 +1,27 @@
+[package]
+name = "agentcheck-tower"
+description = "Tower layer that verifies Web Bot Auth signed requests and applies an agentcheck policy"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+agentcheck-inspect.workspace = true
+agentcheck-policy.workspace = true
+http.workspace = true
+time.workspace = true
+tower-layer = "0.3"
+tower-service = "0.3"
+
+[dev-dependencies]
+agentcheck-client = { workspace = true, default-features = false }
+agentcheck-core.workspace = true
+agentcheck-sig.workspace = true
+tokio = { workspace = true, features = ["rt", "macros"] }
+tower = { version = "0.5", default-features = false, features = ["util"] }
+
+[lints]
+workspace = true

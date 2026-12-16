@@ -160,6 +160,23 @@ dependencies = [
 ]
 
 [[package]]
+name = "agentcheck-tower"
+version = "0.3.1"
+dependencies = [
+ "agentcheck-client",
+ "agentcheck-core",
+ "agentcheck-inspect",
+ "agentcheck-policy",
+ "agentcheck-sig",
+ "http",
+ "time",
+ "tokio",
+ "tower",
+ "tower-layer",
+ "tower-service",
+]
+
+[[package]]
 name = "ahash"
 version = "0.8.17"
 source = "registry+https://github.com/rust-lang/crates.io-index"
