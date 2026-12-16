@@ -1,12 +1,13 @@
 //! Argument parsing and command dispatch.
 
+use crate::args::{CardArgs, RequestArgs};
 use crate::input::{self, Source};
-use crate::{evidence, exit, output, report::Report};
-use agentcheck_card::SchemaVersion;
+use crate::signature::Keys;
+use crate::{evidence, exit, keys, output, report::Report};
 use agentcheck_core::Outcome;
-use agentcheck_origin::{Challenge, DomainClaim};
-use clap::{Args, Parser, Subcommand, ValueEnum};
-use std::path::PathBuf;
+use agentcheck_sig::KeySet;
+use clap::{Parser, Subcommand};
+use std::path::Path;
 
 /// Inspect an AI agent by its Agent Card and report typed evidence.
 #[derive(Debug, Parser)]
@@ -18,85 +19,60 @@ pub struct Cli {
 
 #[derive(Debug, Subcommand)]
 enum Command {
-    /// Validate an Agent Card from a URL or a file and report origin and content evidence.
+    /// Validate an Agent Card from a URL or a file and report origin, content and signature evidence.
     Card(CardArgs),
-}
-
-#[derive(Debug, Args)]
-struct CardArgs {
-    /// HTTPS URL of the Agent Card.
-    #[arg(required_unless_present = "file", conflicts_with = "file")]
-    url: Option<String>,
-    /// Read the card from a local file instead.
-    #[arg(long, value_name = "PATH")]
-    file: Option<PathBuf>,
-    /// Print the report as JSON.
-    #[arg(long)]
-    json: bool,
-    /// Exit 2 when there are warnings but no failures.
-    #[arg(long)]
-    strict: bool,
-    /// Schema to check against.
-    #[arg(long, value_enum, default_value_t = SchemaArg::Auto)]
-    schema: SchemaArg,
-    /// Redirects to follow (each re-vetted), 0 to 3.
-    #[arg(long, default_value_t = 0, value_parser = clap::value_parser!(u8).range(0..=3))]
-    follow_redirects: u8,
-    #[command(flatten)]
-    origin: OriginArgs,
-}
-
-/// Which domains the agent belongs to, and how to prove other hosts.
-#[derive(Debug, Clone, Args)]
-pub struct OriginArgs {
-    /// Domain the agent belongs to, with every name under it: `acme.com`
-    /// (same as `*.acme.com`). Repeatable. Default: the registrable domain
-    /// of `provider.url`, else of the card host.
-    #[arg(long = "domain", value_name = "DOMAIN")]
-    pub domains: Vec<DomainClaim>,
-    /// AgentMesh-style challenge `TOKEN:VALUE` for hosts outside those
-    /// domains: checked at `https://<host>/.well-known/agentmesh-challenge/TOKEN`,
-    /// then as a TXT record at `_agentmesh-challenge.<host>`.
-    #[arg(long, value_name = "TOKEN:VALUE")]
-    pub challenge: Option<Challenge>,
-}
-
-#[derive(Debug, Clone, Copy, ValueEnum)]
-enum SchemaArg {
-    Auto,
-    #[value(name = "1.0")]
-    V1_0,
-    #[value(name = "0.3.0")]
-    V0_3,
-}
-
-impl SchemaArg {
-    fn version(self) -> Option<SchemaVersion> {
-        match self {
-            SchemaArg::Auto => None,
-            SchemaArg::V1_0 => Some(SchemaVersion::V1_0),
-            SchemaArg::V0_3 => Some(SchemaVersion::V0_3),
-        }
-    }
+    /// Check the Web Bot Auth signature on a captured HTTP request.
+    Request(RequestArgs),
 }
 
 /// Run the parsed command and return the process exit code.
 pub async fn run(cli: Cli) -> u8 {
-    let Command::Card(args) = cli.command;
+    match cli.command {
+        Command::Card(args) => card(args).await,
+        Command::Request(args) => request(args).await,
+    }
+}
+
+async fn card(args: CardArgs) -> u8 {
     let source = match (&args.file, &args.url) {
         (Some(path), _) => Source::File(path.clone()),
         (None, Some(url)) => Source::Url(url.clone()),
         (None, None) => return output::fatal("give a card URL or --file"),
     };
     let subject = source.to_string();
+    let keys = match args.keys.as_deref().map(trusted_keys).transpose() {
+        Ok(keys) => keys,
+        Err(e) => return output::input_error(&subject, &e, args.json),
+    };
     match input::load(&source, args.follow_redirects).await {
         Err(e) => output::input_error(&subject, &e.to_string(), args.json),
         Ok(loaded) => {
             let card = agentcheck_card::check(&loaded.bytes, args.schema.version());
             let mut report = Report::new(subject, loaded.origin, card);
-            evidence::attach(&mut report, &source, &loaded.bytes, &args.origin).await;
+            let keys = match (&keys, args.no_key_fetch) {
+                (Some(set), _) => Keys::Trusted(set),
+                (None, true) => Keys::Offline,
+                (None, false) => Keys::Fetch,
+            };
+            evidence::attach(&mut report, &source, &loaded.bytes, &args.origin, keys).await;
             output::report(&report, args.json);
             exit_code(report.card.outcome, args.strict)
+        }
+    }
+}
+
+fn trusted_keys(path: &Path) -> Result<KeySet, String> {
+    KeySet::parse(&keys::read(path)?).map_err(|e| format!("{}: {e}", path.display()))
+}
+
+async fn request(args: RequestArgs) -> u8 {
+    let subject = args.from.display().to_string();
+    let keys = args.keys.as_deref();
+    match crate::request::check(&args.from, keys, args.authority.as_deref()).await {
+        Err(e) => output::input_error(&subject, &e, args.json),
+        Ok(report) => {
+            output::request(&report, args.json);
+            exit_code(report.outcome, args.strict)
         }
     }
 }

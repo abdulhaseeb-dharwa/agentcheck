@@ -4,10 +4,11 @@ agentcheck inspects an AI agent by its A2A Agent Card and returns typed
 evidence about it. It never says an agent is "trusted"; it reports what it
 could and could not verify.
 
-**Status: v0.2.0 (origin and content).** Fetch a card safely, validate it
-against a pinned A2A schema, hash it reproducibly, check that the card and each
-endpoint sit inside the claimed domains, and flag risky content. Signatures
-(v0.3) and embedding (v0.4) follow; see the release plan.
+**Status: v0.3.0 (signatures).** Fetch a card safely, validate it against a
+pinned A2A schema, hash it reproducibly, check that the card and each endpoint
+sit inside the claimed domains, flag risky content, verify signed cards (JWS)
+and verify Web Bot Auth signatures on HTTP requests. Embedding (v0.4) follows;
+see the release plan.
 
 ## Usage
 
@@ -17,6 +18,8 @@ agentcheck card --file card.json --json
 agentcheck card --file card.json --strict --schema 0.3.0
 agentcheck card https://agent.acme.com/.well-known/agent-card.json --domain acme.com
 agentcheck card <url> --domain acme.com --challenge TOKEN:VALUE
+agentcheck card --file card.json --keys jwks.json
+agentcheck request --from request.http --authority shop.example
 ```
 
 `--domain acme.com` covers `acme.com` and every name under it, by whole labels,
@@ -26,6 +29,21 @@ card's host, and a host outside it is a warning. A host outside a domain you
 pass is a failure. `--challenge` proves a host by a file at
 `/.well-known/agentmesh-challenge/<token>` or a TXT record at
 `_agentmesh-challenge.<host>` holding the value.
+
+Card signatures: each JWS in the card's `signatures` is checked over the JCS
+canonical card (A2A section 8.4). Only `EdDSA` and `ES256` are accepted, only
+the protected header is read, and `kid` is required. Keys come from
+`--keys <jwks.json>`, or from the signature's `jku` (HTTPS, no redirects,
+64 KiB), whose host must be inside the claimed domains. A card with no
+signatures reports `not_signed`, which is not a failure. `--no-key-fetch`
+keeps a run offline. When no key could be found, `key_unavailable` says why
+(for example a failed fetch or a key set with no usable keys).
+
+Request signatures: `agentcheck request` reads a captured request (request
+line, headers, blank line, body) and checks its Web Bot Auth signature
+(RFC 9421, `tag="web-bot-auth"`): `created`, `expires` (24 h at most without
+a warning), `@authority` against `--authority`, and the key, from `--keys` or
+the signer's `/.well-known/http-message-signatures-directory`.
 
 | Exit code | Meaning |
 |---|---|
@@ -43,6 +61,7 @@ pass is a failure. `--challenge` proves a host by a file at
 | `agentcheck-card` | A2A schema validation, normalized view, JCS SHA-256 |
 | `agentcheck-origin` | Per-host origin binding against claimed domains |
 | `agentcheck-lint` | Content flags: instruction-like text, confusables, outside URLs |
+| `agentcheck-sig` | Signed cards (JWS) and Web Bot Auth request signatures (RFC 9421) |
 | `agentcheck` | The CLI |
 
 ## What the fetcher refuses

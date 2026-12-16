@@ -4,7 +4,7 @@ use agentcheck_fetch::{FetchConfig, Fetcher};
 use serde::Serialize;
 use std::fmt;
 use std::io::Read;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 /// Where the card comes from.
 #[derive(Debug, Clone)]
@@ -57,19 +57,24 @@ pub async fn load(source: &Source, redirects: u8) -> Result<Loaded, Box<dyn std:
     }
 }
 
-fn load_file(path: &PathBuf) -> Result<Loaded, Box<dyn std::error::Error>> {
-    let cap = FetchConfig::default().max_body_bytes;
-    let mut bytes = Vec::new();
-    std::fs::File::open(path)?
-        .take(cap as u64 + 1)
-        .read_to_end(&mut bytes)?;
-    if bytes.len() > cap {
-        return Err(format!("file is larger than {cap} bytes").into());
-    }
+fn load_file(path: &Path) -> Result<Loaded, Box<dyn std::error::Error>> {
+    let bytes = read_capped(path, FetchConfig::default().max_body_bytes)?;
     Ok(Loaded {
         bytes,
         origin: Origin::File,
     })
+}
+
+/// Read a file, failing if it is larger than `cap` bytes.
+pub fn read_capped(path: &Path, cap: usize) -> Result<Vec<u8>, String> {
+    let mut bytes = Vec::new();
+    std::fs::File::open(path)
+        .and_then(|f| f.take(cap as u64 + 1).read_to_end(&mut bytes))
+        .map_err(|e| format!("{}: {e}", path.display()))?;
+    if bytes.len() > cap {
+        return Err(format!("{}: larger than {cap} bytes", path.display()));
+    }
+    Ok(bytes)
 }
 
 async fn load_url(url: &str, redirects: u8) -> Result<Loaded, Box<dyn std::error::Error>> {

@@ -9,9 +9,12 @@ fn fixture(name: &str) -> String {
     format!("{dir}/../agentcheck-card/tests/fixtures/{name}")
 }
 
+/// Run the binary. Card runs never fetch signing keys, so tests stay offline.
 fn run(args: &[&str]) -> Output {
+    let offline = (args.first() == Some(&"card")).then_some("--no-key-fetch");
     Command::new(env!("CARGO_BIN_EXE_agentcheck"))
         .args(args)
+        .args(offline)
         .env("NO_COLOR", "1")
         .output()
         .unwrap()
@@ -55,7 +58,9 @@ fn json_report_has_the_documented_shape() {
         v["claims"],
         serde_json::json!(["*.example.com (from provider.url)"])
     );
-    assert_eq!(v["evidence"].as_array().unwrap().len(), 2);
+    assert_eq!(v["evidence"].as_array().unwrap().len(), 3);
+    assert_eq!(v["evidence"][2]["type"], "card_signature");
+    assert_eq!(v["evidence"][2]["status"], "not_present");
     assert_eq!(v["card"]["interfaces"].as_array().unwrap().len(), 2);
 }
 

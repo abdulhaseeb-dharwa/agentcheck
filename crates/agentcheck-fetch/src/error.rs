@@ -56,8 +56,8 @@ pub enum FetchError {
     /// A redirect without a usable `Location`.
     #[error("bad redirect: {0}")]
     BadRedirect(String),
-    /// The response is not JSON.
-    #[error("content type `{0}` is not allowed, expected application/json")]
+    /// The response has a media type this fetch does not accept.
+    #[error("content type `{0}` is not allowed here")]
     ContentType(String),
     /// The body is larger than the configured cap.
     #[error("response body is larger than {0} bytes")]

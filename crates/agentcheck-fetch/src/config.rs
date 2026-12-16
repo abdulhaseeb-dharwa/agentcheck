@@ -18,8 +18,20 @@ pub struct FetchConfig {
     pub max_redirects: u8,
     /// `User-Agent` header sent.
     pub user_agent: String,
-    pub(crate) plain_text: bool,
+    pub(crate) media: Media,
     pub(crate) escapes: Escapes,
+}
+
+/// Which media types a fetch accepts.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub(crate) enum Media {
+    /// Agent Cards: JSON only.
+    #[default]
+    Card,
+    /// Origin proof files: `text/plain` only.
+    PlainText,
+    /// Key sets: JSON, JWK Set or a Web Bot Auth key directory.
+    KeySet,
 }
 
 /// Test-only escape hatches. Both stay `false` unless `test-util` is on.
@@ -37,7 +49,7 @@ impl Default for FetchConfig {
             max_body_bytes: 256 * 1024,
             max_redirects: 0,
             user_agent: concat!("agentcheck/", env!("CARGO_PKG_VERSION")).to_owned(),
-            plain_text: false,
+            media: Media::Card,
             escapes: Escapes::default(),
         }
     }
@@ -61,7 +73,16 @@ impl FetchConfig {
     /// origin challenge. Every other rule still applies.
     #[must_use]
     pub fn accept_plain_text(mut self) -> Self {
-        self.plain_text = true;
+        self.media = Media::PlainText;
+        self
+    }
+
+    /// Accept a JSON Web Key Set (`application/jwk-set+json`) or a Web Bot
+    /// Auth key directory (`application/http-message-signatures-directory+json`)
+    /// as well as `application/json`. Every other rule still applies.
+    #[must_use]
+    pub fn accept_key_set(mut self) -> Self {
+        self.media = Media::KeySet;
         self
     }
 

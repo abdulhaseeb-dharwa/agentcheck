@@ -1,18 +1,25 @@
 //! Origin evidence and content flags for a schema-valid card.
 
-use crate::cli::OriginArgs;
+use crate::args::OriginArgs;
 use crate::input::{Origin, Source};
 use crate::proof;
 use crate::report::Report;
+use crate::signature::{self, Keys};
 use agentcheck_core::{EvidenceRecord, EvidenceStatus, EvidenceType, Finding, Outcome, Severity};
 use agentcheck_origin::{Binder, CardFetch, DomainClaim, HostName, derive_claims, reason};
 use serde_json::Value;
 use time::OffsetDateTime;
 use url::Url;
 
-/// Add claims, origin evidence and content flags to `report`, and fold them
-/// into its outcome. Does nothing for a card that failed its schema.
-pub async fn attach(report: &mut Report, source: &Source, bytes: &[u8], args: &OriginArgs) {
+/// Add claims, origin evidence, content flags and signature evidence to
+/// `report`, and fold them into its outcome. Does nothing for a card that failed its schema.
+pub async fn attach(
+    report: &mut Report,
+    source: &Source,
+    bytes: &[u8],
+    args: &OriginArgs,
+    keys: Keys<'_>,
+) {
     let (Some(card), Ok(raw)) = (&report.card.card, agentcheck_card::parse(bytes)) else {
         return;
     };
@@ -31,6 +38,8 @@ pub async fn attach(report: &mut Report, source: &Source, bytes: &[u8], args: &O
             .iter()
             .map(content_flag),
     );
+    let given = !args.domains.is_empty();
+    evidence.extend(signature::evidence(&raw, &claims, given, keys).await);
     report.claims = claims.iter().map(ToString::to_string).collect();
     report.card.outcome = report.card.outcome.max(Outcome::from_evidence(&evidence));
     report.evidence = evidence;

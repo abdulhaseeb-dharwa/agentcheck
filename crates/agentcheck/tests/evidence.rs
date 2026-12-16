@@ -18,7 +18,7 @@ fn run(args: &[&str]) -> Output {
 }
 
 fn json(args: &[&str]) -> (i32, Value) {
-    let mut all = vec!["card", "--json", "--file"];
+    let mut all = vec!["card", "--json", "--no-key-fetch", "--file"];
     all.extend_from_slice(args);
     let out = run(&all);
     (

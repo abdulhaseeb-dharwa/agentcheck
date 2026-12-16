@@ -110,7 +110,7 @@ impl Fetcher {
         if !resp.status().is_success() {
             return Err(FetchError::HttpStatus(resp.status().as_u16()));
         }
-        let content_type = check_content_type(&resp, self.config.plain_text)?;
+        let content_type = check_content_type(&resp, self.config.media)?;
         let peer = resp.remote_addr().map(|a| a.ip());
         let body = read_capped(resp, self.config.max_body_bytes).await?;
         Ok(Fetched {
