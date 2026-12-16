@@ -2,7 +2,7 @@
 
 use crate::version::SchemaVersion;
 use agentcheck_core::Finding;
-use jsonschema::Validator;
+use jsonschema::{ValidationError, Validator};
 use serde_json::Value;
 use std::sync::LazyLock;
 
@@ -40,8 +40,23 @@ pub fn validate(card: &Value, version: SchemaVersion) -> Vec<Finding> {
     validator
         .iter_errors(card)
         .take(MAX_SCHEMA_FINDINGS)
-        .map(|e| Finding::error("schema", e.instance_path().as_str(), clip(&e.to_string())))
+        .map(|e| Finding::error("schema", e.instance_path().as_str(), message(&e)))
         .collect()
+}
+
+/// The error text with any long quoted value shortened, so the verdict
+/// after it (`is not of type "object"`) survives the length cap.
+fn message(e: &ValidationError<'_>) -> String {
+    const QUOTE: usize = 60;
+    let full = e.to_string();
+    let quoted = e.instance().to_string();
+    match full.strip_prefix(quoted.as_str()) {
+        Some(rest) if quoted.chars().count() > QUOTE => {
+            let head: String = quoted.chars().take(QUOTE).collect();
+            clip(&format!("{head}...{rest}"))
+        }
+        _ => clip(&full),
+    }
 }
 
 /// Keep messages short: schema errors can quote the whole offending value.
