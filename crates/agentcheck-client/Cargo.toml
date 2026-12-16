@@ -24,8 +24,8 @@ ed25519-dalek.workspace = true
 getrandom = "0.4"
 http.workspace = true
 indexmap = "2"
-reqwest = { version = "0.13", default-features = false, optional = true }
-reqwest-middleware = { version = "0.5", optional = true }
+reqwest = { workspace = true, optional = true }
+reqwest-middleware = { workspace = true, optional = true }
 serde_json.workspace = true
 thiserror.workspace = true
 url.workspace = true
