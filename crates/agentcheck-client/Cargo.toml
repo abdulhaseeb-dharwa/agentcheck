@@ -1,0 +1,39 @@
+[package]
+name = "agentcheck-client"
+description = "Agent-side agentcheck: sign outgoing requests with Web Bot Auth and check the target's card against a policy"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[features]
+default = ["reqwest"]
+reqwest = ["dep:reqwest", "dep:reqwest-middleware", "dep:async-trait"]
+
+[dependencies]
+agentcheck-core.workspace = true
+agentcheck-inspect.workspace = true
+agentcheck-origin.workspace = true
+agentcheck-policy.workspace = true
+agentcheck-sig.workspace = true
+async-trait = { version = "0.1", optional = true }
+base64.workspace = true
+ed25519-dalek.workspace = true
+getrandom = "0.4"
+http.workspace = true
+indexmap = "2"
+reqwest = { version = "0.13", default-features = false, optional = true }
+reqwest-middleware = { version = "0.5", optional = true }
+serde_json.workspace = true
+thiserror.workspace = true
+url.workspace = true
+web-bot-auth.workspace = true
+
+[dev-dependencies]
+time.workspace = true
+tokio = { workspace = true, features = ["rt", "macros"] }
+
+[lints]
+workspace = true
