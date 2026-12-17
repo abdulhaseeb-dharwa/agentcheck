@@ -6,10 +6,12 @@ mod cli;
 mod evidence;
 mod input;
 mod keys;
+mod locate;
 mod output;
 mod proof;
 mod report;
 mod request;
+mod sarif;
 
 use clap::Parser;
 use std::process::ExitCode;

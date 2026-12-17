@@ -36,6 +36,10 @@ pub struct CardArgs {
     /// Print the report as JSON.
     #[arg(long)]
     pub json: bool,
+    /// Also write the findings as a SARIF 2.1.0 log to this file, for
+    /// code-scanning views.
+    #[arg(long, value_name = "PATH")]
+    pub sarif: Option<PathBuf>,
     /// Exit 2 when there are warnings but no failures.
     #[arg(long)]
     pub strict: bool,
