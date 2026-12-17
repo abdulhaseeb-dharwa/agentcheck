@@ -1,0 +1,69 @@
+name: agentcheck
+description: Check an A2A Agent Card and fail the build when it is invalid or does not match its domain.
+author: abdulhaseeb-dharwa
+branding:
+  icon: shield
+  color: blue
+
+inputs:
+  card:
+    description: HTTPS URL of the Agent Card, or a path to a card file in the repository.
+    required: true
+  domain:
+    description: Domains the agent belongs to, separated by spaces or commas. A host outside them fails the check. Default is the domain of provider.url.
+    required: false
+    default: ""
+  strict:
+    description: Fail on warnings too (true or false).
+    required: false
+    default: "false"
+  schema:
+    description: A2A schema to check against (auto, 1.0 or 0.3.0).
+    required: false
+    default: auto
+  sarif:
+    description: Where to write the SARIF log for code scanning. Empty to skip.
+    required: false
+    default: agentcheck.sarif
+
+outputs:
+  outcome:
+    description: pass, warn, fail or error.
+    value: ${{ steps.check.outputs.outcome }}
+  sarif:
+    description: Path of the SARIF log, when one was written.
+    value: ${{ steps.check.outputs.sarif }}
+
+runs:
+  using: composite
+  steps:
+    - name: Fingerprint agentcheck sources
+      id: source
+      shell: bash
+      working-directory: ${{ github.action_path }}
+      run: |
+        hash=$(find Cargo.lock Cargo.toml crates -type f | sort | xargs cat | git hash-object --stdin)
+        echo "hash=$hash" >> "$GITHUB_OUTPUT"
+    - name: Restore agentcheck build
+      id: cache
+      uses: actions/cache@v4
+      with:
+        path: ${{ runner.temp }}/agentcheck
+        key: agentcheck-${{ runner.os }}-${{ runner.arch }}-${{ steps.source.outputs.hash }}
+    - name: Build agentcheck
+      if: steps.cache.outputs.cache-hit != 'true'
+      shell: bash
+      run: cargo install --locked --path "$GITHUB_ACTION_PATH/crates/agentcheck" --root "$RUNNER_TEMP/agentcheck"
+    - name: Add agentcheck to PATH
+      shell: bash
+      run: echo "$RUNNER_TEMP/agentcheck/bin" >> "$GITHUB_PATH"
+    - name: Check the card
+      id: check
+      shell: bash
+      env:
+        AC_CARD: ${{ inputs.card }}
+        AC_DOMAIN: ${{ inputs.domain }}
+        AC_STRICT: ${{ inputs.strict }}
+        AC_SCHEMA: ${{ inputs.schema }}
+        AC_SARIF: ${{ inputs.sarif }}
+      run: bash "$GITHUB_ACTION_PATH/action/run.sh"
