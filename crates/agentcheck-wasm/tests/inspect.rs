@@ -59,7 +59,7 @@ fn invalid_card_has_findings_and_no_evidence() {
     let card = fixture("v1-invalid.json");
     let report = inspect(&input(&card, "", "")).unwrap();
     assert_eq!(report.card.outcome, Outcome::Fail);
-    assert!(report.evidence.is_empty());
+    assert_eq!(report.evidence, Vec::new());
 }
 
 #[test]
