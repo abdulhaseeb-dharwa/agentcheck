@@ -61,6 +61,26 @@ jobs:
       - run: cargo audit --deny warnings
       - run: cargo machete
 
+  wasm:
+    name: WASM build and demo smoke test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+      - uses: Swatinem/rust-cache@v2
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: wasm-bindgen@0.2.130
+      - run: ./scripts/build-web.sh
+      - run: node web/smoke.mjs crates/agentcheck-card/tests/fixtures
+      - uses: actions/upload-artifact@v4
+        with:
+          name: agentcheck-web
+          path: web/
+          if-no-files-found: error
+
   fuzz-build:
     name: Fuzz target builds
     runs-on: ubuntu-latest

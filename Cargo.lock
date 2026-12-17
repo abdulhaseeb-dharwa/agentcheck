@@ -189,6 +189,21 @@ dependencies = [
 ]
 
 [[package]]
+name = "agentcheck-wasm"
+version = "0.4.0"
+dependencies = [
+ "agentcheck-card",
+ "agentcheck-core",
+ "agentcheck-lint",
+ "agentcheck-origin",
+ "serde",
+ "serde_json",
+ "time",
+ "url",
+ "wasm-bindgen",
+]
+
+[[package]]
 name = "ahash"
 version = "0.8.17"
 source = "registry+https://github.com/rust-lang/crates.io-index"

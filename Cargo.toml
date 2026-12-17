@@ -54,3 +54,10 @@ module_name_repetitions = "allow"
 
 [profile.release]
 lto = "thin"
+
+# The browser demo: smaller rather than faster.
+[profile.web]
+inherits = "release"
+opt-level = "s"
+lto = "fat"
+codegen-units = 1

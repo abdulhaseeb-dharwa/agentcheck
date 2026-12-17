@@ -1,0 +1,15 @@
+:root { color-scheme: light dark; --pass: #1a7f37; --warn: #9a6700; --fail: #cf222e; --dim: #6e7781; }
+body { font: 15px/1.5 system-ui, sans-serif; margin: 0; }
+main { max-width: 760px; margin: 2rem auto; padding: 0 1rem; }
+label { display: block; margin-top: 1rem; font-weight: 600; }
+input, textarea { width: 100%; box-sizing: border-box; padding: .5rem; font: 14px ui-monospace, monospace; }
+button { margin-top: 1rem; padding: .5rem 1.2rem; font-size: 15px; }
+.lead, .note { color: var(--dim); }
+dl { display: grid; grid-template-columns: max-content 1fr; gap: .2rem 1rem; }
+dt { color: var(--dim); }
+dd { margin: 0; overflow-wrap: anywhere; font-family: ui-monospace, monospace; }
+ul { padding-left: 1.2rem; }
+li { margin: .3rem 0; overflow-wrap: anywhere; }
+.pass { color: var(--pass); } .warn, .warning, .pending { color: var(--warn); }
+.fail, .failed, .error, .expired, .revoked { color: var(--fail); }
+.info, .not_present, .verified { color: var(--dim); } .verified { color: var(--pass); }
