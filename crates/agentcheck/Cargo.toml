@@ -16,9 +16,9 @@ path = "src/main.rs"
 agentcheck-card.workspace = true
 agentcheck-core.workspace = true
 agentcheck-fetch.workspace = true
-agentcheck-lint.workspace = true
 agentcheck-origin.workspace = true
 agentcheck-sig.workspace = true
+agentcheck-inspect.workspace = true
 anstream = "1"
 anstyle = "1"
 clap = { version = "4.5", features = ["derive"] }

@@ -9,6 +9,6 @@ while IFS= read -r -d '' file; do
     echo "::error file=$file::$file has $lines lines (limit $max)"
     status=1
   fi
-done < <(find . -name '*.rs' -not -path './target/*' -not -path './fuzz/target/*' -print0)
+done < <(find . -name '*.rs' -not -path '*/target/*' -not -path '*/.venv/*' -print0)
 if [ "$status" -eq 0 ]; then echo "All .rs files are within $max lines."; fi
 exit "$status"

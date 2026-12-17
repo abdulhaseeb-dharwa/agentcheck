@@ -1,5 +1,41 @@
 # Changelog
 
+## [0.4.0] - unreleased
+
+Embed and client: agentcheck inside servers and agents.
+
+### Added
+- `agentcheck-tower`: a tower layer for servers. It verifies each request's
+  Web Bot Auth signature (fetching the signer's keys from its
+  `Signature-Agent` directory, cached; remembering nonces), applies a
+  policy, answers 403 when it denies, and otherwise puts the `Verdict` in
+  the request's extensions (`Extension<Verdict>` in axum).
+- `agentcheck-policy`: TOML policy files. `allow`, `deny` or `ask` by
+  `default`, by `on_warning`, per `keyid` or per `operator` (subdomains
+  included), with `require.signed_request` and `require.signed_card`.
+  Failed or expired evidence is always denied. A file without `default`
+  denies. Examples in `examples/policies`.
+- `agentcheck-client`: for agents. `sign` adds a Web Bot Auth signature
+  (`@authority`, `@method`, `@path`, `Signature-Agent`; fresh nonce;
+  `web-bot-auth` tag) and `CardChecker` fetches the target's card, gathers
+  its evidence and applies a policy, cached per origin for ten minutes.
+  `AgentMiddleware` wires both into `reqwest-middleware`.
+- `agentcheck-inspect`: the checks that fetch, moved out of the CLI so the
+  CLI, the tower layer and the client share them: card inspection and
+  request verification with a key cache (256 hosts; 10 minutes, or 1 minute
+  for a failed fetch).
+- Python package `agentcheck` (`bindings/python`, PyO3 and maturin, one
+  `abi3` wheel per platform for Python 3.9+): `agentcheck.fastapi`
+  (`verify_agent`, `AgentVerifier(policy)`) and `agentcheck.httpx`
+  (`AgentAuth(signer, checker)`), on the same Rust core. CI builds and tests
+  wheels on Linux, macOS and Windows. Not published to PyPI.
+- Examples: `examples/axum` and `examples/fastapi`, each a server that only
+  lets signed agents in, with a Rust and a Python agent that call either.
+
+### Changed
+- The CLI's card and request checks now run through `agentcheck-inspect`;
+  output is unchanged.
+
 ## [0.3.1] - unreleased
 
 Fixes found by scanning 137 public Agent Cards with 0.3.0.

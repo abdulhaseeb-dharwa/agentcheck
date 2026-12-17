@@ -1,0 +1,5 @@
+# The FastAPI example's policy: only signed agents get in.
+default = "allow"
+
+[require]
+signed_request = true

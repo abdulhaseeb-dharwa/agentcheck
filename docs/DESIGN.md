@@ -6,7 +6,11 @@ How agentcheck is put together, and the rules new code follows.
 ## 1. Crate layering
 
 ```
-agentcheck (CLI)
+agentcheck (CLI)     agentcheck-tower     agentcheck-client     bindings/python
+      │                │       │            │        │                │
+      │                │       └──► agentcheck-policy ◄┘   (tower, client,
+      ▼                ▼                    ▼               policy, inspect)
+agentcheck-inspect ◄───┴────────────────────┘
   ├── agentcheck-sig ──► agentcheck-core
   ├── agentcheck-lint ──► agentcheck-origin ──► agentcheck-core
   ├── agentcheck-origin ──► agentcheck-core
@@ -31,12 +35,25 @@ agentcheck (CLI)
   caller passes. **[convention]**
 - A lint that would fire on most real cards is noise: skip it or make it `info`,
   which never changes the outcome. **[convention]**
-- The `agentcheck` binary is the only crate that wires the others together, reads
-  files, prints, and picks exit codes. **[convention]**
+- `agentcheck-inspect` wires the checks that fetch: a card with all its
+  evidence, and a request verified with its signer's keys (fetched through
+  `agentcheck-fetch`, cached with a size and time limit). It is the one place
+  the CLI, the tower layer and the client get evidence from. **[convention]**
+- `agentcheck-policy` depends on `core` and `origin`. It turns evidence into
+  allow, deny or ask and never fetches. Deny is the default. **[convention]**
+- `agentcheck-tower` (servers) and `agentcheck-client` (agents) are thin: they
+  call `inspect` and `policy` and move the verdict in and out of HTTP types.
+  The client's `reqwest-middleware` adapter is behind its `reqwest` feature.
+  **[convention]**
+- `bindings/python` is its own Cargo workspace (so the root never needs
+  Python) and only converts between Python and the crates above; the Python
+  modules add the FastAPI and httpx glue. **[convention]**
+- The `agentcheck` binary is the only crate that reads files, prints and picks
+  exit codes. **[convention]**
 - Dependencies point down this tree only. A cycle is impossible in Cargo; a
   sideways edge (`card` → `fetch`) needs a design note in the PR. **[convention]**
-- Later crates from the release plan (origin checks, signatures, policy) sit
-  between the libraries and the CLI and follow the same rules.
+- Later crates from the release plan sit between the libraries and the
+  embedders above, and follow the same rules.
 
 ## 2. I/O boundaries
 
@@ -86,11 +103,14 @@ agentcheck (CLI)
   The SSRF test suite must stay at 100%. **[CI]** (tests)
 - Every read is bounded: 5 s connect, 10 s total, 256 KiB body, 3 redirects at
   most, 50 schema findings and 50 lint findings at most, 1 KiB proof files,
-  8 proved hosts and 32 TXT records per lookup. New inputs get a limit too. **[convention]**
+  8 proved hosts and 32 TXT records per lookup, 64 KiB and 1000 rules per policy
+  file, 256 cached key sets and 256 cached card verdicts, 10,000 remembered
+  nonces. New inputs get a limit too. **[convention]**
 - Host matching is by whole labels on IDNA-normalized names; IP literals never
   match a domain, and public suffixes can't be claimed. **[CI]** (look-alike tests)
 - No proxy, cookies, referer or ambient credentials on outbound requests. **[convention]**
-- `unsafe` is forbidden in every crate. **[CI]**
+- `unsafe` is forbidden in every crate. The Python bindings only deny it,
+  because PyO3's macros expand to unsafe code; they write none. **[CI]**
 - Parsing rejects duplicate JSON keys, so two readers can't see different cards. **[convention]**
 - Security issues go through `SECURITY.md`, not public issues.
 

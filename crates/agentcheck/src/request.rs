@@ -3,13 +3,11 @@
 use crate::keys;
 use crate::report::Tool;
 use agentcheck_core::{EvidenceRecord, Outcome, REPORT_FORMAT_VERSION};
-use agentcheck_sig::request::{
-    MAX_REQUEST_BYTES, RequestCheck, RequestKeys, SignedRequest, authority, inspect, parse_request,
-};
+use agentcheck_inspect::request::RequestVerifier;
+use agentcheck_sig::request::{MAX_REQUEST_BYTES, RequestKeys, authority, parse_request};
 use serde::Serialize;
 use std::path::Path;
 use time::OffsetDateTime;
-use url::Url;
 
 /// The report for one request.
 #[derive(Debug, Serialize)]
@@ -40,74 +38,32 @@ pub async fn check(
 ) -> Result<RequestReport, String> {
     let bytes = crate::input::read_capped(path, MAX_REQUEST_BYTES)?;
     let req = parse_request(&bytes).map_err(|e| e.to_string())?;
-    let (record, source) = match inspect(&req) {
-        Err(done) => (*done, None),
-        Ok(signed) => {
-            let loaded = load_keys(&signed, keys_file).await?;
-            let mut check = RequestCheck::new(OffsetDateTime::now_utc());
-            if let Some(want) = expected {
-                check = check.expect_authority(want);
-            }
-            let record = signed.verify(loaded.keys.as_ref(), &check);
-            (keys::explain(record, loaded.why.as_deref()), loaded.source)
-        }
-    };
-    let evidence = vec![record];
+    let mut verifier = RequestVerifier::new().without_nonces();
+    if let Some(file) = keys_file {
+        let mut trusted = RequestKeys::default();
+        trusted
+            .add_key_set(&keys::read(file)?)
+            .map_err(|e| e.to_string())?;
+        verifier = verifier.with_keys(trusted);
+    }
+    if let Some(want) = expected {
+        verifier = verifier.expect_authority(want);
+    }
+    let seen = verifier
+        .verify(
+            &agentcheck_inspect::request::head_of(&req),
+            OffsetDateTime::now_utc(),
+        )
+        .await;
+    let source = keys_file.map(|p| p.display().to_string());
+    let evidence = vec![seen.evidence];
     Ok(RequestReport {
         format_version: REPORT_FORMAT_VERSION,
         tool: Tool::current(),
         subject: path.display().to_string(),
         outcome: Outcome::from_evidence(&evidence),
         authority: authority(&req),
-        keys: source,
+        keys: source.or_else(|| seen.key_source.map(|u| u.to_string())),
         evidence,
     })
-}
-
-/// Keys for one request, where they came from, and why there are none.
-struct Loaded {
-    keys: Option<RequestKeys>,
-    source: Option<String>,
-    why: Option<String>,
-}
-
-async fn load_keys(signed: &SignedRequest, keys_file: Option<&Path>) -> Result<Loaded, String> {
-    if let Some(path) = keys_file {
-        let mut keys = RequestKeys::default();
-        keys.add_key_set(&keys::read(path)?)
-            .map_err(|e| e.to_string())?;
-        let source = Some(path.display().to_string());
-        return Ok(Loaded {
-            keys: Some(keys),
-            source,
-            why: None,
-        });
-    }
-    let Some(source) = signed.key_sources().first() else {
-        let why = Some("no Signature-Agent to fetch keys from".to_owned());
-        return Ok(Loaded {
-            keys: None,
-            source: None,
-            why,
-        });
-    };
-    let (keys, why) = match fetch_keys(source.url()).await {
-        Ok(keys) => (Some(keys), None),
-        Err(why) => (None, Some(why)),
-    };
-    let source = Some(source.url().to_string());
-    Ok(Loaded { keys, source, why })
-}
-
-async fn fetch_keys(url: &Url) -> Result<RequestKeys, String> {
-    let bytes = keys::fetch(url)
-        .await
-        .map_err(|e| format!("key fetch failed: {e}"))?;
-    let mut keys = RequestKeys::default();
-    keys.add_key_set(&bytes)
-        .map_err(|e| format!("bad key set: {e}"))?;
-    if keys.is_empty() {
-        return Err("the key set has no supported keys".to_owned());
-    }
-    Ok(keys)
 }

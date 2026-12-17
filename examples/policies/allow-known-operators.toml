@@ -1,0 +1,14 @@
+# Server side: let in agents whose signature verifies with keys from an
+# operator you know, refuse unsigned agents, and ask about anyone else.
+default = "ask"
+
+[require]
+signed_request = true
+
+[[agent]]
+operator = "example.com"
+decision = "allow"
+
+[[agent]]
+operator = "partner.example"
+decision = "allow"

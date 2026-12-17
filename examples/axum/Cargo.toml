@@ -1,0 +1,23 @@
+[package]
+name = "agentcheck-example-axum"
+description = "An axum server that verifies signed agents, and an agent that calls it"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+agentcheck-client = { workspace = true, features = ["reqwest"] }
+agentcheck-sig.workspace = true
+agentcheck-tower.workspace = true
+axum = "0.8"
+reqwest.workspace = true
+reqwest-middleware.workspace = true
+tokio = { workspace = true, features = ["rt-multi-thread", "macros", "net"] }
+
+[dev-dependencies]
+http.workspace = true
+
+[lints]
+workspace = true

@@ -10,7 +10,6 @@ mod output;
 mod proof;
 mod report;
 mod request;
-mod signature;
 
 use clap::Parser;
 use std::process::ExitCode;

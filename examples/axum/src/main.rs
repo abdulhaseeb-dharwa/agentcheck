@@ -1,0 +1,13 @@
+//! Serve the example on 127.0.0.1:3000.
+#![allow(clippy::print_stdout)]
+
+const ADDR: &str = "127.0.0.1:3000";
+
+#[tokio::main]
+async fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let app = agentcheck_example_axum::app(ADDR)?;
+    let listener = tokio::net::TcpListener::bind(ADDR).await?;
+    println!("listening on http://{ADDR}/rooms (signed agents only)");
+    axum::serve(listener, app).await?;
+    Ok(())
+}

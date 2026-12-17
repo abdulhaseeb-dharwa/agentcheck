@@ -15,7 +15,7 @@ pub const KEY_OUTSIDE: &str = "key_outside_claimed_domains";
 
 /// Where card signature keys come from.
 #[derive(Clone, Copy)]
-pub enum Keys<'a> {
+pub enum CardKeys<'a> {
     /// A key set the user trusts; nothing is fetched.
     Trusted(&'a KeySet),
     /// Each signature's `jku`, fetched through the safe fetcher.
@@ -24,14 +24,14 @@ pub enum Keys<'a> {
     Offline,
 }
 
-/// Check every signature on `raw`. Keys fetched from a `jku` must come from
+/// Check every signature on `raw`, one record each, or `not_signed`. Keys fetched from a `jku` must come from
 /// a host inside `claims`: a failure for domains the user gave (`given`), a
 /// warning for derived ones.
-pub async fn evidence(
+pub async fn signature_evidence(
     raw: &Value,
     claims: &[DomainClaim],
     given: bool,
-    keys: Keys<'_>,
+    keys: CardKeys<'_>,
 ) -> Vec<EvidenceRecord> {
     let (list, skipped) = card::signatures(raw);
     if list.is_empty() {
@@ -43,9 +43,9 @@ pub async fn evidence(
     let mut out = Vec::new();
     for sig in &list {
         let (record, why) = match keys {
-            Keys::Trusted(set) => (sig.check(&payloads, Some(set), now), None),
-            Keys::Offline => (sig.check(&payloads, None, now), None),
-            Keys::Fetch => {
+            CardKeys::Trusted(set) => (sig.check(&payloads, Some(set), now), None),
+            CardKeys::Offline => (sig.check(&payloads, None, now), None),
+            CardKeys::Fetch => {
                 let got = fetch_for(sig, &mut fetched).await;
                 let record = sig.check(&payloads, got.as_ref().ok(), now);
                 (bind(record, claims, given), got.err())
