@@ -1,5 +1,35 @@
 # Changelog
 
+## [0.5.0] - unreleased
+
+Reach: card checks in CI, in code scanning and in the browser.
+
+### Added
+- `agentcheck card --sarif <path>` writes the findings as a SARIF 2.1.0 log
+  next to the usual output. Each finding and each failed or warning piece
+  of evidence is a result with a rule id (`schema`,
+  `content_flag/instruction_like_text`,
+  `endpoint_origin_control/outside_claimed_domains` and so on), a level and
+  the card line its JSON Pointer points at. Checked against the official
+  SARIF 2.1.0 schema.
+- GitHub Action (`action.yml`): checks a card file or URL, writes SARIF and
+  fails the step on an invalid card, a host outside the given domains, or
+  warnings with `strict: true`. It builds the CLI from its own source and
+  caches it by a hash of the sources. Outputs `outcome` and `sarif`. A new
+  `Action` workflow runs it on Linux and Windows against good, invalid and
+  mismatched cards. See `docs/github-action.md`.
+- `agentcheck-wasm`: the card, origin and lint checks for
+  `wasm32-unknown-unknown`, as one `checkCard` function returning the
+  report as JSON. The page passes the card text, the URLs and the time in;
+  signatures are not checked.
+- `web/`: a static demo page that fetches a card through the browser (or
+  takes pasted text) and shows the report. `scripts/build-web.sh` builds it.
+  CI builds it, runs a Node smoke test and uploads `web/` as an artifact.
+
+### Changed
+- `content_flags` moved from `agentcheck-inspect` to `agentcheck-lint`
+  (inspect re-exports it), so the browser build can use it.
+
 ## [0.4.0] - unreleased
 
 Embed and client: agentcheck inside servers and agents.
