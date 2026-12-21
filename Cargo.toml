@@ -4,7 +4,7 @@ members = ["crates/*", "examples/axum"]
 exclude = ["fuzz", "bindings/python"]
 
 [workspace.package]
-version = "0.6.0"
+version = "0.7.0"
 edition = "2024"
 rust-version = "1.95"
 license = "MIT OR Apache-2.0"
@@ -12,17 +12,17 @@ repository = "https://github.com/abdulhaseeb-dharwa/agentcheck"
 publish = false
 
 [workspace.dependencies]
-agentcheck-core = { path = "crates/agentcheck-core", version = "0.6.0" }
-agentcheck-fetch = { path = "crates/agentcheck-fetch", version = "0.6.0" }
-agentcheck-card = { path = "crates/agentcheck-card", version = "0.6.0" }
-agentcheck-claim = { path = "crates/agentcheck-claim", version = "0.6.0" }
-agentcheck-origin = { path = "crates/agentcheck-origin", version = "0.6.0" }
-agentcheck-lint = { path = "crates/agentcheck-lint", version = "0.6.0" }
-agentcheck-sig = { path = "crates/agentcheck-sig", version = "0.6.0" }
-agentcheck-inspect = { path = "crates/agentcheck-inspect", version = "0.6.0" }
-agentcheck-policy = { path = "crates/agentcheck-policy", version = "0.6.0" }
-agentcheck-client = { path = "crates/agentcheck-client", version = "0.6.0", default-features = false }
-agentcheck-tower = { path = "crates/agentcheck-tower", version = "0.6.0" }
+agentcheck-core = { path = "crates/agentcheck-core", version = "0.7.0" }
+agentcheck-fetch = { path = "crates/agentcheck-fetch", version = "0.7.0" }
+agentcheck-card = { path = "crates/agentcheck-card", version = "0.7.0" }
+agentcheck-claim = { path = "crates/agentcheck-claim", version = "0.7.0" }
+agentcheck-origin = { path = "crates/agentcheck-origin", version = "0.7.0" }
+agentcheck-lint = { path = "crates/agentcheck-lint", version = "0.7.0" }
+agentcheck-sig = { path = "crates/agentcheck-sig", version = "0.7.0" }
+agentcheck-inspect = { path = "crates/agentcheck-inspect", version = "0.7.0" }
+agentcheck-policy = { path = "crates/agentcheck-policy", version = "0.7.0" }
+agentcheck-client = { path = "crates/agentcheck-client", version = "0.7.0", default-features = false }
+agentcheck-tower = { path = "crates/agentcheck-tower", version = "0.7.0" }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 thiserror = "2"

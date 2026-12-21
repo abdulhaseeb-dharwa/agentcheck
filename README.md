@@ -4,7 +4,7 @@ agentcheck inspects an AI agent by its A2A Agent Card and returns typed
 evidence about it. It never says an agent is "trusted"; it reports what it
 could and could not verify.
 
-**Status: v0.6.0 (signing kit).** Fetch a card safely, validate it
+**Status: v0.7.0 (claim check).** Fetch a card safely, validate it
 against a pinned A2A schema, hash it reproducibly, check that the card and
 each endpoint sit inside the claimed domains, flag risky content, verify
 signed cards (JWS) and verify Web Bot Auth signatures on HTTP requests. Since
@@ -15,7 +15,10 @@ in CI with the [GitHub Action](#github-action) (with SARIF for code
 scanning) and in a browser with the [demo page](#browser-demo). Since 0.6,
 `agentcheck keygen` and `agentcheck publish` give an agent a key and a
 published key directory, and the clients sign by default: see the
-[signing guide](docs/signing.md).
+[signing guide](docs/signing.md). Since 0.7, an unsigned request that names
+a known agent in `User-Agent` (Googlebot, ChatGPT-User, ClaudeBot and
+others) is checked against that vendor's published addresses, and every
+request gets a rating: see the [claim check](docs/claims.md).
 
 ## Two ways to use it
 
@@ -52,10 +55,15 @@ decision = "allow"
 [[agent]]
 keyid = "poqkLGiymh_W0uP6PZFw-dvez3QJT5SolqXBCW38r0U"
 decision = "deny"
+
+[[agent]]
+claimed = "googlebot"       # unsigned, but its User-Agent claim matched
+decision = "allow"
 ```
 
-Failed or expired evidence is always denied. Then `require`, then `keyid`
-rules, then `operator` rules (in file order), then `on_warning`, then
+Failed or expired evidence is always denied, and so is a spoofed
+`User-Agent` claim. Then `require`, then `keyid` rules, then `operator`
+rules, then `claimed` rules (each in file order), then `on_warning`, then
 `default`. The operator is only known when the signature verified with keys
 fetched from that host's key directory (servers), or when the target was
 reached over HTTPS (agents). See [`examples/policies`](examples/policies).
@@ -71,6 +79,8 @@ agentcheck card <url> --domain acme.com --challenge TOKEN:VALUE
 agentcheck card --file card.json --keys jwks.json
 agentcheck card --file card.json --sarif agentcheck.sarif
 agentcheck request --from request.http --authority shop.example
+agentcheck request --from request.http --peer 66.249.66.1
+agentcheck claim --user-agent "Mozilla/5.0 (compatible; Googlebot/2.1)" --ip 66.249.66.1
 agentcheck keygen --out agent-key.jwk
 agentcheck publish --key agent-key.jwk --out public
 agentcheck publish --key agent-key.jwk --check https://agent.example
@@ -100,6 +110,14 @@ line, headers, blank line, body) and checks its Web Bot Auth signature
 (RFC 9421, `tag="web-bot-auth"`): `created`, `expires` (24 h at most without
 a warning), `@authority` against `--authority`, and the key, from `--keys` or
 the signer's `/.well-known/http-message-signatures-directory`.
+
+Claim check: `agentcheck claim` checks the agent a `User-Agent` names
+against its vendor's published range list, and by forward-confirmed reverse
+DNS where the vendor documents it. It prints the rating (`claimed and
+matched`, `claimed but wrong`, `unknown`) and exits 1 on a spoofed claim.
+`--ranges <file>` uses a saved list instead of fetching, and
+`--no-reverse-dns` skips DNS. `agentcheck request --peer <ip>` does the same
+for an unsigned captured request.
 
 Signing kit: `agentcheck keygen` writes a new Ed25519 private key as a JWK
 (never over an existing file, owner-only on Unix, never printed).
@@ -164,9 +182,10 @@ python3 -m http.server -d web 8000     # then open http://localhost:8000
 | `agentcheck-origin` | Per-host origin binding against claimed domains |
 | `agentcheck-lint` | Content flags: instruction-like text, confusables, outside URLs |
 | `agentcheck-sig` | Signed cards (JWS) and Web Bot Auth request signatures (RFC 9421) |
-| `agentcheck-inspect` | The checks that fetch: a card with all its evidence, a request with its signer's keys (cached) |
+| `agentcheck-claim` | Known agents, `User-Agent` matching, vendor range lists, reverse DNS name matching |
+| `agentcheck-inspect` | The checks that fetch: a card with all its evidence, a request with its signer's keys (cached), a `User-Agent` claim with vendor lists (cached, refreshed) |
 | `agentcheck-policy` | TOML policy: evidence in, allow, deny or ask out |
-| `agentcheck-tower` | Tower layer for servers: verify, judge, 403 or pass the verdict on |
+| `agentcheck-tower` | Tower layer for servers: verify, check claims, rate, judge, 403 or pass the verdict on |
 | `agentcheck-client` | For agents: key files, sign requests (on by default), check the target's card, `reqwest-middleware` adapter |
 | `agentcheck-wasm` | Card, origin and lint checks for the browser (`checkCard`) |
 | `agentcheck` | The CLI |
