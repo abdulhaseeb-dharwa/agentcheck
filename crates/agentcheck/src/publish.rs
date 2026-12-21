@@ -87,9 +87,9 @@ async fn check(origin: &str, key: AgentKey, json: bool) -> u8 {
         .expect_authority(&host);
     let seen = verifier.verify(&req, OffsetDateTime::now_utc()).await;
     let keys = seen.key_source.map(|u| u.to_string());
-    let verified = seen.evidence.status == EvidenceStatus::Verified;
+    let accepted = seen.evidence.status == EvidenceStatus::Verified;
     let mut report = RequestReport::new(directory, Some(host), keys, vec![seen.evidence]);
-    if !verified {
+    if !accepted {
         // A server would not accept this agent yet, so the check fails.
         report.outcome = Outcome::Fail;
     }

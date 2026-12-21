@@ -7,11 +7,11 @@ use agentcheck_inspect::request::RequestVerifier;
 use agentcheck_sig::request::RequestKeys;
 use time::OffsetDateTime;
 
+/// Why `text` was refused as a key file.
 fn refused(text: &str) -> String {
-    match AgentKey::from_jwk(text) {
-        Err(ClientError::KeyFile(why)) => why,
-        other => panic!("not refused: {other:?}"),
-    }
+    let err = AgentKey::from_jwk(text).err().unwrap();
+    assert!(matches!(err, ClientError::KeyFile(_)), "{err}");
+    err.to_string()
 }
 
 #[test]
