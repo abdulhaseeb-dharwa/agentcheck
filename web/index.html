@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self' https:; style-src 'self'; img-src 'none'">
+<title>agentcheck: check an Agent Card</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <h1>agentcheck</h1>
+  <p class="lead">Check an A2A Agent Card in your browser: schema, hash, origin and content flags.
+  Nothing leaves this page except the request for the card itself.</p>
+
+  <form id="form">
+    <label for="url">Card URL</label>
+    <input id="url" type="url" placeholder="https://agent.example.com/.well-known/agent-card.json">
+    <label for="paste">Or paste the card</label>
+    <textarea id="paste" rows="8" spellcheck="false" placeholder='{"name": "..."}'></textarea>
+    <label for="domains">Domains the agent belongs to (optional, spaces or commas)</label>
+    <input id="domains" type="text" placeholder="acme.com">
+    <button type="submit" id="go" disabled>Loading…</button>
+  </form>
+
+  <section id="result" hidden>
+    <h2 id="headline"></h2>
+    <dl id="facts"></dl>
+    <ul id="items"></ul>
+  </section>
+
+  <p class="note">Card signatures are not checked here; use the CLI for those.
+  Many sites don't let other pages read their cards (CORS). If the fetch is refused, paste the card instead.</p>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>

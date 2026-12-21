@@ -1,0 +1,53 @@
+name: Action
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  self-test:
+    name: Action self-test (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    env:
+      FIXTURES: crates/agentcheck-card/tests/fixtures
+    steps:
+      - uses: actions/checkout@v4
+      - name: A valid card passes
+        id: good
+        uses: ./
+        with:
+          card: ${{ env.FIXTURES }}/v0.3-minimal.json
+      - name: An invalid card fails
+        id: invalid
+        continue-on-error: true
+        uses: ./
+        with:
+          card: ${{ env.FIXTURES }}/v1-invalid.json
+          sarif: invalid.sarif
+      - name: A card outside its domain fails
+        id: mismatch
+        continue-on-error: true
+        uses: ./
+        with:
+          card: ${{ env.FIXTURES }}/v0.3-minimal.json
+          domain: other.org
+      - name: The steps ended as expected
+        shell: bash
+        env:
+          GOOD: ${{ steps.good.outputs.outcome }}
+          INVALID: ${{ steps.invalid.outcome }}/${{ steps.invalid.outputs.outcome }}
+          MISMATCH: ${{ steps.mismatch.outcome }}/${{ steps.mismatch.outputs.outcome }}
+        run: |
+          echo "good=$GOOD invalid=$INVALID mismatch=$MISMATCH"
+          test "$GOOD" = pass
+          test "$INVALID" = failure/fail
+          test "$MISMATCH" = failure/fail
+          grep -q '"level": "error"' invalid.sarif

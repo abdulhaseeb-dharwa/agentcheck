@@ -4,13 +4,17 @@
 //! names, descriptions and examples; hidden characters, mixed-script words and
 //! look-alike names; and URLs outside the agent's claimed domains or hosts that
 //! imitate one. Every finding is a warning: a flag is for a human to look at.
+//! [`content_flags`] turns the findings into `content_flag` evidence.
 #![forbid(unsafe_code)]
 #![warn(missing_docs)]
 
+mod flag;
 mod phrases;
 mod script;
 mod urls;
 mod walk;
+
+pub use flag::content_flags;
 
 use agentcheck_core::Finding;
 use agentcheck_origin::DomainClaim;

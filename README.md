@@ -4,13 +4,15 @@ agentcheck inspects an AI agent by its A2A Agent Card and returns typed
 evidence about it. It never says an agent is "trusted"; it reports what it
 could and could not verify.
 
-**Status: v0.4.0 (embed and client).** Fetch a card safely, validate it
+**Status: v0.5.0 (reach).** Fetch a card safely, validate it
 against a pinned A2A schema, hash it reproducibly, check that the card and
 each endpoint sit inside the claimed domains, flag risky content, verify
 signed cards (JWS) and verify Web Bot Auth signatures on HTTP requests. Since
 0.4, embed it: a tower layer and a FastAPI dependency let only the agents a
 policy allows into a server, and a client signs an agent's requests and
-checks the other agent's card before talking to it.
+checks the other agent's card before talking to it. Since 0.5, check cards
+in CI with the [GitHub Action](#github-action) (with SARIF for code
+scanning) and in a browser with the [demo page](#browser-demo).
 
 ## Two ways to use it
 
@@ -63,6 +65,7 @@ agentcheck card --file card.json --strict --schema 0.3.0
 agentcheck card https://agent.acme.com/.well-known/agent-card.json --domain acme.com
 agentcheck card <url> --domain acme.com --challenge TOKEN:VALUE
 agentcheck card --file card.json --keys jwks.json
+agentcheck card --file card.json --sarif agentcheck.sarif
 agentcheck request --from request.http --authority shop.example
 ```
 
@@ -91,12 +94,50 @@ line, headers, blank line, body) and checks its Web Bot Auth signature
 a warning), `@authority` against `--authority`, and the key, from `--keys` or
 the signer's `/.well-known/http-message-signatures-directory`.
 
+`--sarif <path>` also writes the findings as a SARIF 2.1.0 log for
+code-scanning views: one result per finding and per failed or warning piece
+of evidence, with its rule (`schema`, `content_flag/instruction_like_text`,
+`endpoint_origin_control/outside_claimed_domains` and so on), its level and
+the line its JSON Pointer points at in the card.
+
 | Exit code | Meaning |
 |---|---|
 | 0 | No failures (warnings allowed unless `--strict`) |
 | 1 | A check failed |
 | 2 | Warnings only, with `--strict` |
 | 3 | Fetch, input or usage error |
+
+## GitHub Action
+
+The action at the root of this repository builds the CLI from its own
+source (cached between runs), checks a card file or URL, writes SARIF and
+fails the step on an invalid card or a host outside the domains you give.
+Details in [docs/github-action.md](docs/github-action.md).
+
+```yaml
+- uses: actions/checkout@v4
+- uses: abdulhaseeb-dharwa/agentcheck@main   # pin a tag or commit once one exists
+  with:
+    card: public/.well-known/agent-card.json  # or an https:// URL
+    domain: acme.com
+- uses: github/codeql-action/upload-sarif@v3
+  if: always()
+  with:
+    sarif_file: agentcheck.sarif
+```
+
+## Browser demo
+
+`web/` is a static page that checks any card in the browser with the
+`agentcheck-wasm` build of the card, origin and lint crates. The browser
+fetches the card (or you paste it); card signatures are not checked there.
+Many sites don't allow other pages to read their cards (CORS), so pasting
+is the fallback.
+
+```sh
+./scripts/build-web.sh                 # needs wasm32-unknown-unknown and wasm-bindgen-cli 0.2.130
+python3 -m http.server -d web 8000     # then open http://localhost:8000
+```
 
 ## Crates
 
@@ -112,6 +153,7 @@ the signer's `/.well-known/http-message-signatures-directory`.
 | `agentcheck-policy` | TOML policy: evidence in, allow, deny or ask out |
 | `agentcheck-tower` | Tower layer for servers: verify, judge, 403 or pass the verdict on |
 | `agentcheck-client` | For agents: sign requests, check the target's card, `reqwest-middleware` adapter |
+| `agentcheck-wasm` | Card, origin and lint checks for the browser (`checkCard`) |
 | `agentcheck` | The CLI |
 | `bindings/python` | The `agentcheck` Python package (FastAPI dependency, httpx auth), built with maturin |
 

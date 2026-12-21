@@ -17,6 +17,8 @@ agentcheck-inspect ◄───┴───────────────�
   ├── agentcheck-card ──► agentcheck-core
   ├── agentcheck-fetch
   └── agentcheck-core
+
+agentcheck-wasm (browser) ──► agentcheck-card, agentcheck-lint, agentcheck-origin, agentcheck-core
 ```
 
 - `agentcheck-core` depends on no internal crate. It holds shared types only:
@@ -27,7 +29,8 @@ agentcheck-inspect ◄───┴───────────────�
   the claimed domains and turns that into evidence; it never fetches. Proof files
   and DNS TXT records are read by the CLI and passed in. **[convention]**
 - `agentcheck-lint` depends on `core` and `origin` (for the claimed domains). It
-  reads the card's JSON and returns findings; it never fetches. **[convention]**
+  reads the card's JSON and returns findings; it never fetches. `content_flags`
+  turns its findings into `content_flag` evidence. **[convention]**
 - `agentcheck-sig` depends only on `core`. It verifies card JWS and Web Bot Auth
   request signatures from bytes it is given; key sets are fetched by the CLI
   and passed in. Request signature parsing is Cloudflare's `web-bot-auth`
@@ -45,6 +48,10 @@ agentcheck-inspect ◄───┴───────────────�
   call `inspect` and `policy` and move the verdict in and out of HTTP types.
   The client's `reqwest-middleware` adapter is behind its `reqwest` feature.
   **[convention]**
+- `agentcheck-wasm` depends on `card`, `origin`, `lint` and `core` only, so
+  it builds for `wasm32-unknown-unknown`. It never fetches: the page fetches
+  the card and passes the text, the URLs and the time in. It returns the
+  report as JSON and checks no signatures. **[CI]** (WASM job)
 - `bindings/python` is its own Cargo workspace (so the root never needs
   Python) and only converts between Python and the crates above; the Python
   modules add the FastAPI and httpx glue. **[convention]**

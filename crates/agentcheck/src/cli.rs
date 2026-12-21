@@ -2,7 +2,7 @@
 
 use crate::args::{CardArgs, RequestArgs};
 use crate::input::{self, Source};
-use crate::{evidence, exit, keys, output, report::Report};
+use crate::{evidence, exit, keys, output, report::Report, sarif};
 use agentcheck_core::Outcome;
 use agentcheck_inspect::card::CardKeys;
 use agentcheck_sig::KeySet;
@@ -56,6 +56,11 @@ async fn card(args: CardArgs) -> u8 {
             };
             evidence::attach(&mut report, &source, &loaded.bytes, &args.origin, keys).await;
             output::report(&report, args.json);
+            if let Some(path) = &args.sarif
+                && let Err(e) = sarif::write(path, &report, &loaded.bytes)
+            {
+                return output::fatal(&format!("cannot write SARIF: {e}"));
+            }
             exit_code(report.card.outcome, args.strict)
         }
     }
