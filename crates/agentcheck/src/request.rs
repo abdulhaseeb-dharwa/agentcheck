@@ -56,14 +56,32 @@ pub async fn check(
         )
         .await;
     let source = keys_file.map(|p| p.display().to_string());
-    let evidence = vec![seen.evidence];
-    Ok(RequestReport {
-        format_version: REPORT_FORMAT_VERSION,
-        tool: Tool::current(),
-        subject: path.display().to_string(),
-        outcome: Outcome::from_evidence(&evidence),
-        authority: authority(&req),
-        keys: source.or_else(|| seen.key_source.map(|u| u.to_string())),
-        evidence,
-    })
+    let keys = source.or_else(|| seen.key_source.map(|u| u.to_string()));
+    let subject = path.display().to_string();
+    Ok(RequestReport::new(
+        subject,
+        authority(&req),
+        keys,
+        vec![seen.evidence],
+    ))
+}
+
+impl RequestReport {
+    /// A report on `subject` from the request signature `evidence`.
+    pub fn new(
+        subject: String,
+        authority: Option<String>,
+        keys: Option<String>,
+        evidence: Vec<EvidenceRecord>,
+    ) -> Self {
+        Self {
+            format_version: REPORT_FORMAT_VERSION,
+            tool: Tool::current(),
+            subject,
+            outcome: Outcome::from_evidence(&evidence),
+            authority,
+            keys,
+            evidence,
+        }
+    }
 }

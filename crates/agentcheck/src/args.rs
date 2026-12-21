@@ -2,7 +2,7 @@
 
 use agentcheck_card::SchemaVersion;
 use agentcheck_origin::{Challenge, DomainClaim};
-use clap::{Args, ValueEnum};
+use clap::{ArgGroup, Args, ValueEnum};
 use std::path::PathBuf;
 
 #[derive(Debug, Args)]
@@ -94,4 +94,31 @@ impl SchemaArg {
             SchemaArg::V0_3 => Some(SchemaVersion::V0_3),
         }
     }
+}
+
+#[derive(Debug, Args)]
+pub struct KeygenArgs {
+    /// Where to write the private key, as a JWK. An existing file is never
+    /// overwritten. Keep it out of version control.
+    #[arg(long, value_name = "PATH", default_value = "agent-key.jwk")]
+    pub out: PathBuf,
+}
+
+#[derive(Debug, Args)]
+#[command(group(ArgGroup::new("mode").required(true).args(["out", "check"])))]
+pub struct PublishArgs {
+    /// The private key file written by `agentcheck keygen`.
+    #[arg(long, value_name = "PATH")]
+    pub key: PathBuf,
+    /// Write the public key directory under this folder, at
+    /// `.well-known/http-message-signatures-directory`, ready to upload.
+    #[arg(long, value_name = "DIR")]
+    pub out: Option<PathBuf>,
+    /// Check the live key directory of this agent (`https://agent.example`):
+    /// fetch it as a server would and verify a request signed with the key.
+    #[arg(long, value_name = "URL")]
+    pub check: Option<String>,
+    /// Print the check report as JSON.
+    #[arg(long, requires = "check")]
+    pub json: bool,
 }
