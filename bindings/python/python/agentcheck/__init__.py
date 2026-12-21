@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import json
 from dataclasses import dataclass, field
-from typing import Any, Iterable, Optional, Tuple
+from typing import Any, Dict, Iterable, Optional, Tuple
 
 from . import _native
 
@@ -27,6 +27,8 @@ class Verdict:
     reason: str
     keyid: Optional[str] = None
     operator: Optional[str] = None
+    claimed: Optional[str] = None
+    rating: Optional[str] = None
     evidence: list = field(default_factory=list)
 
     @property
@@ -50,15 +52,28 @@ class Blocked(Exception):
 
 
 class Verifier:
-    """Verifies signed requests and applies a policy. Keep one per app."""
+    """Verifies signed requests and applies a policy. Keep one per app.
+
+    With ``claims=True``, an unsigned request that names a known agent in
+    ``User-Agent`` (Googlebot, ChatGPT-User, ClaudeBot...) is checked
+    against that vendor's published addresses; pass the client address as
+    ``peer``. ``ranges`` maps agent names to range list JSON to use instead
+    of fetching. Every verdict carries a ``rating``: ``verified``,
+    ``claimed_matched``, ``claimed_wrong`` or ``unknown``.
+    """
 
     def __init__(self, policy: Optional[str] = None, *, keys: Optional[str] = None,
-                 fetch_keys: bool = True, authority: Optional[str] = None) -> None:
+                 fetch_keys: bool = True, authority: Optional[str] = None,
+                 claims: bool = False, ranges: Optional[Dict[str, str]] = None,
+                 reverse_dns: bool = True) -> None:
         self._native = _native.Verifier(policy, keys=keys, fetch_keys=fetch_keys,
-                                        authority=authority)
+                                        authority=authority, claims=claims,
+                                        ranges=ranges, reverse_dns=reverse_dns)
 
-    def verify(self, method: str, url: str, headers: Headers) -> Verdict:
-        return Verdict.from_json(self._native.verify(method, url, list(headers)))
+    def verify(self, method: str, url: str, headers: Headers,
+               peer: Optional[str] = None) -> Verdict:
+        raw = self._native.verify(method, url, list(headers), peer)
+        return Verdict.from_json(raw)
 
 
 class Signer:

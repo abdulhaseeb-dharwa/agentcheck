@@ -16,6 +16,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "agentcheck-claim"
+version = "0.6.0"
+dependencies = [
+ "agentcheck-core",
+ "ipnet",
+ "serde",
+ "serde_json",
+ "thiserror",
+]
+
+[[package]]
 name = "agentcheck-client"
 version = "0.6.0"
 dependencies = [
@@ -61,6 +72,7 @@ name = "agentcheck-inspect"
 version = "0.6.0"
 dependencies = [
  "agentcheck-card",
+ "agentcheck-claim",
  "agentcheck-core",
  "agentcheck-fetch",
  "agentcheck-lint",
@@ -110,6 +122,7 @@ name = "agentcheck-py"
 version = "0.6.0"
 dependencies = [
  "agentcheck-client",
+ "agentcheck-core",
  "agentcheck-inspect",
  "agentcheck-policy",
  "agentcheck-sig",

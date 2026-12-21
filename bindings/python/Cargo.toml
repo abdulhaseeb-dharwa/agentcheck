@@ -20,6 +20,7 @@ doctest = false
 
 [dependencies]
 agentcheck-client = { path = "../../crates/agentcheck-client", default-features = false }
+agentcheck-core = { path = "../../crates/agentcheck-core" }
 agentcheck-inspect = { path = "../../crates/agentcheck-inspect" }
 agentcheck-policy = { path = "../../crates/agentcheck-policy" }
 agentcheck-sig = { path = "../../crates/agentcheck-sig" }
