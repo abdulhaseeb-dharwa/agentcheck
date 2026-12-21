@@ -7,6 +7,7 @@ name = "agentcheck"
 version = "0.5.0"
 dependencies = [
  "agentcheck-card",
+ "agentcheck-client",
  "agentcheck-core",
  "agentcheck-fetch",
  "agentcheck-inspect",
@@ -17,6 +18,7 @@ dependencies = [
  "base64",
  "clap",
  "ed25519-dalek",
+ "http",
  "serde",
  "serde_json",
  "time",
@@ -61,6 +63,7 @@ dependencies = [
  "tokio",
  "url",
  "web-bot-auth",
+ "zeroize",
 ]
 
 [[package]]

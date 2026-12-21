@@ -21,6 +21,9 @@ pub enum ClientError {
     /// The signing library refused.
     #[error("signing failed: {0}")]
     Sign(String),
+    /// A private key file could not be read as an Ed25519 key.
+    #[error("bad key file: {0}")]
+    KeyFile(String),
     /// The policy denied the target agent, so nothing was sent.
     #[error("blocked by policy ({reason}): {target}")]
     Blocked {
