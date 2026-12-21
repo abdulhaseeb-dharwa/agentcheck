@@ -11,8 +11,13 @@ fn fixture(name: &str) -> String {
 }
 
 /// Check `card` offline, write SARIF, and return the exit code and the log.
+/// Each test writes its own file, so tests running at once don't clash.
 fn sarif(card: &str, extra: &[&str]) -> (i32, Value) {
-    let out: PathBuf = [env!("CARGO_TARGET_TMPDIR"), &format!("{card}.sarif")]
+    let test = std::thread::current()
+        .name()
+        .unwrap_or("test")
+        .replace("::", "-");
+    let out: PathBuf = [env!("CARGO_TARGET_TMPDIR"), &format!("{test}-{card}.sarif")]
         .iter()
         .collect();
     let status = Command::new(env!("CARGO_BIN_EXE_agentcheck"))
