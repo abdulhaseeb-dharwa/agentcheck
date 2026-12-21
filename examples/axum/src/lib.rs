@@ -56,7 +56,7 @@ async fn rooms(Extension(verdict): Extension<Verdict>) -> Json<Verdict> {
 ///
 /// As [`demo_signer`].
 pub fn demo_client() -> Result<ClientWithMiddleware, Box<dyn Error>> {
-    let middleware = AgentMiddleware::new().signing(demo_signer()?);
+    let middleware = AgentMiddleware::new(demo_signer()?);
     Ok(ClientBuilder::new(reqwest::Client::new())
         .with(middleware)
         .build())

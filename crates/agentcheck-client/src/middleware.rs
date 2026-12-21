@@ -6,27 +6,34 @@ use http::Extensions;
 use reqwest_middleware::{Error, Middleware, Next, Result};
 use std::sync::Arc;
 
-/// Checks the target's card (when a checker is set), refuses targets the
-/// policy denies, and signs what it sends (when a signer is set). The
-/// verdict is put in the response's extensions as `Arc<Verdict>`.
-#[derive(Default, Clone)]
+/// Signs every request it sends, unless built with
+/// [`AgentMiddleware::unsigned`]. With a checker, it first checks the
+/// target's card and refuses targets the policy denies; the verdict is put
+/// in the response's extensions as `Arc<Verdict>`.
+#[derive(Clone)]
 pub struct AgentMiddleware {
     signer: Option<Arc<Signer>>,
     checker: Option<Arc<CardChecker>>,
 }
 
 impl AgentMiddleware {
-    /// A middleware that does nothing until given a signer or a checker.
+    /// A middleware that signs every request with `signer`.
     #[must_use]
-    pub fn new() -> Self {
-        Self::default()
+    pub fn new(signer: Signer) -> Self {
+        Self {
+            signer: Some(Arc::new(signer)),
+            checker: None,
+        }
     }
 
-    /// Sign every request with `signer`.
+    /// A middleware that signs nothing. Servers can't tell who an unsigned
+    /// agent is, so use this only where signing is not wanted.
     #[must_use]
-    pub fn signing(mut self, signer: Signer) -> Self {
-        self.signer = Some(Arc::new(signer));
-        self
+    pub fn unsigned() -> Self {
+        Self {
+            signer: None,
+            checker: None,
+        }
     }
 
     /// Check every target with `checker` before sending.
