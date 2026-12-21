@@ -7,6 +7,7 @@ name = "agentcheck"
 version = "0.6.0"
 dependencies = [
  "agentcheck-card",
+ "agentcheck-claim",
  "agentcheck-client",
  "agentcheck-core",
  "agentcheck-fetch",

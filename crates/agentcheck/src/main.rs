@@ -2,6 +2,7 @@
 #![forbid(unsafe_code)]
 
 mod args;
+mod claim;
 mod cli;
 mod evidence;
 mod input;
