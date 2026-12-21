@@ -10,6 +10,7 @@ publish.workspace = true
 
 [dependencies]
 agentcheck-card.workspace = true
+agentcheck-claim.workspace = true
 agentcheck-core.workspace = true
 agentcheck-fetch.workspace = true
 agentcheck-lint.workspace = true
