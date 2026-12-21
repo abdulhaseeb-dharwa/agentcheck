@@ -55,8 +55,8 @@ agentcheck-wasm (browser) ──► agentcheck-card, agentcheck-lint, agentcheck
 - `bindings/python` is its own Cargo workspace (so the root never needs
   Python) and only converts between Python and the crates above; the Python
   modules add the FastAPI and httpx glue. **[convention]**
-- The `agentcheck` binary is the only crate that reads files, prints and picks
-  exit codes. **[convention]**
+- The `agentcheck` binary is the only crate that reads or writes files, prints
+  and picks exit codes. **[convention]**
 - Dependencies point down this tree only. A cycle is impossible in Cargo; a
   sideways edge (`card` → `fetch`) needs a design note in the PR. **[convention]**
 - Later crates from the release plan sit between the libraries and the
@@ -116,6 +116,11 @@ agentcheck-wasm (browser) ──► agentcheck-card, agentcheck-lint, agentcheck
 - Host matching is by whole labels on IDNA-normalized names; IP literals never
   match a domain, and public suffixes can't be claimed. **[CI]** (look-alike tests)
 - No proxy, cookies, referer or ambient credentials on outbound requests. **[convention]**
+- Private keys are never printed, logged or overwritten. `keygen` creates the
+  file new (owner-only on Unix); `AgentKey` wipes the key on drop and hides
+  it from `Debug`. Tests check that output never holds it. **[CI]** (tests)
+- Agents sign by default. Sending unsigned requests is an explicit choice
+  (`AgentMiddleware::unsigned`, `AgentAuth.unsigned`). **[convention]**
 - `unsafe` is forbidden in every crate. The Python bindings only deny it,
   because PyO3's macros expand to unsafe code; they write none. **[CI]**
 - Parsing rejects duplicate JSON keys, so two readers can't see different cards. **[convention]**

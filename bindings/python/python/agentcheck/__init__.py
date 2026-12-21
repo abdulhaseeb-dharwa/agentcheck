@@ -62,17 +62,26 @@ class Verifier:
 
 
 class Signer:
-    """An agent's Ed25519 key (32-byte seed) and its key directory URL."""
+    """An agent's Ed25519 key (32-byte seed) and its ``https`` URL. Servers
+    fetch the public key from that URL's origin, at
+    ``/.well-known/http-message-signatures-directory``."""
 
     def __init__(self, seed: bytes, agent: str, *, validity_secs: int = 300) -> None:
         self._native = _native.Signer(seed, agent, validity_secs=validity_secs)
+
+    @classmethod
+    def from_jwk(cls, jwk: str, agent: str, *, validity_secs: int = 300) -> "Signer":
+        """A signer for the key file ``agentcheck keygen`` wrote (its text)."""
+        signer = cls.__new__(cls)
+        signer._native = _native.Signer.from_jwk(jwk, agent, validity_secs=validity_secs)
+        return signer
 
     @property
     def keyid(self) -> str:
         return self._native.keyid
 
     def key_directory(self) -> str:
-        """The public key directory JSON to serve at the agent URL."""
+        """The public key directory JSON to serve at the agent's origin."""
         return self._native.key_directory()
 
     def sign(self, method: str, url: str, headers: Headers = ()) -> list:

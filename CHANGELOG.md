@@ -1,5 +1,33 @@
 # Changelog
 
+## [0.6.0] - unreleased
+
+Signing kit: from no key to verified signed requests.
+
+### Added
+- `agentcheck keygen` writes a new Ed25519 private key as a JWK
+  (`agent-key.jwk` by default). It never replaces an existing file, makes
+  it owner-only on Unix and never prints the private key.
+- `agentcheck publish --key <file> --out <dir>` writes the public key
+  directory at `<dir>/.well-known/http-message-signatures-directory`.
+- `agentcheck publish --key <file> --check <url>` signs a request with the
+  key and verifies it against the agent's live key directory, fetched as a
+  server would. Anything short of `verified` exits 1 and says why.
+- `agentcheck-client`: `AgentKey` (generate, read and write key files; the
+  private key is wiped from memory on drop and hidden from `Debug`) and
+  `Signer::from_key`.
+- Python: `Signer.from_jwk(text, agent)` and `AgentAuth.unsigned(checker)`.
+- `docs/signing.md`: the guide from no key to a verified signed request.
+
+### Changed (breaking)
+- `AgentMiddleware::new(signer)` takes the signer and signs every request.
+  `AgentMiddleware::unsigned()` is the explicit way to send unsigned
+  requests; `AgentMiddleware::signing` and `Default` are gone.
+- Python `AgentAuth(signer, checker=None)` needs a signer;
+  `AgentAuth.unsigned()` sends unsigned requests.
+- `Signer` docs: the URL in `Signature-Agent` is the agent's site, and
+  servers fetch keys from its origin's well-known path (as they already did).
+
 ## [0.5.0] - unreleased
 
 Reach: card checks in CI, in code scanning and in the browser.

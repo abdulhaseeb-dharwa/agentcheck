@@ -5,7 +5,7 @@ use agentcheck_client::sign;
 use pyo3::prelude::*;
 use std::time::Duration;
 
-/// An agent's Ed25519 signing key and its key directory URL.
+/// An agent's Ed25519 signing key and its `https` URL.
 #[pyclass(frozen, module = "agentcheck._native")]
 pub struct Signer {
     inner: agentcheck_client::Signer,
@@ -13,8 +13,8 @@ pub struct Signer {
 
 #[pymethods]
 impl Signer {
-    /// `seed` is the 32-byte Ed25519 private key; `agent` is the `https`
-    /// URL where its key directory is served.
+    /// `seed` is the 32-byte Ed25519 private key; `agent` is the agent's
+    /// `https` URL, whose origin serves the key directory.
     #[new]
     #[pyo3(signature = (seed, agent, *, validity_secs=300))]
     fn new(seed: &[u8], agent: &str, validity_secs: u64) -> PyResult<Self> {
@@ -27,13 +27,25 @@ impl Signer {
         Ok(Self { inner })
     }
 
+    /// A signer for the private key file `agentcheck keygen` wrote (its
+    /// text), for the agent at the `https` URL `agent`.
+    #[staticmethod]
+    #[pyo3(signature = (jwk, agent, *, validity_secs=300))]
+    fn from_jwk(jwk: &str, agent: &str, validity_secs: u64) -> PyResult<Self> {
+        let key = agentcheck_client::AgentKey::from_jwk(jwk).map_err(value_error)?;
+        let agent = agent.parse().map_err(value_error)?;
+        let inner = agentcheck_client::Signer::from_key(key, agent).map_err(value_error)?;
+        let inner = inner.with_validity(Duration::from_secs(validity_secs));
+        Ok(Self { inner })
+    }
+
     /// The key id sent with each signature.
     #[getter]
     fn keyid(&self) -> &str {
         self.inner.keyid()
     }
 
-    /// The public key directory JSON to serve at the agent URL.
+    /// The public key directory JSON to serve at the agent's origin.
     fn key_directory(&self) -> String {
         self.inner.key_directory()
     }

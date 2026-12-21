@@ -4,7 +4,7 @@ agentcheck inspects an AI agent by its A2A Agent Card and returns typed
 evidence about it. It never says an agent is "trusted"; it reports what it
 could and could not verify.
 
-**Status: v0.5.0 (reach).** Fetch a card safely, validate it
+**Status: v0.6.0 (signing kit).** Fetch a card safely, validate it
 against a pinned A2A schema, hash it reproducibly, check that the card and
 each endpoint sit inside the claimed domains, flag risky content, verify
 signed cards (JWS) and verify Web Bot Auth signatures on HTTP requests. Since
@@ -12,7 +12,10 @@ signed cards (JWS) and verify Web Bot Auth signatures on HTTP requests. Since
 policy allows into a server, and a client signs an agent's requests and
 checks the other agent's card before talking to it. Since 0.5, check cards
 in CI with the [GitHub Action](#github-action) (with SARIF for code
-scanning) and in a browser with the [demo page](#browser-demo).
+scanning) and in a browser with the [demo page](#browser-demo). Since 0.6,
+`agentcheck keygen` and `agentcheck publish` give an agent a key and a
+published key directory, and the clients sign by default: see the
+[signing guide](docs/signing.md).
 
 ## Two ways to use it
 
@@ -22,7 +25,8 @@ scanning) and in a browser with the [demo page](#browser-demo).
   403, and the handler gets the verdict.
 - **Agents** call through `agentcheck-client` (a `reqwest-middleware`
   layer) or `agentcheck.httpx.AgentAuth` (Python). It checks the target's
-  card by policy, refuses targets the policy denies, and signs each request.
+  card by policy, refuses targets the policy denies, and signs each request
+  (unless built unsigned, on purpose).
 
 Runnable examples: [`examples/axum`](examples/axum) and
 [`examples/fastapi`](examples/fastapi). A Rust agent and a Python agent each
@@ -67,6 +71,9 @@ agentcheck card <url> --domain acme.com --challenge TOKEN:VALUE
 agentcheck card --file card.json --keys jwks.json
 agentcheck card --file card.json --sarif agentcheck.sarif
 agentcheck request --from request.http --authority shop.example
+agentcheck keygen --out agent-key.jwk
+agentcheck publish --key agent-key.jwk --out public
+agentcheck publish --key agent-key.jwk --check https://agent.example
 ```
 
 `--domain acme.com` covers `acme.com` and every name under it, by whole labels,
@@ -93,6 +100,14 @@ line, headers, blank line, body) and checks its Web Bot Auth signature
 (RFC 9421, `tag="web-bot-auth"`): `created`, `expires` (24 h at most without
 a warning), `@authority` against `--authority`, and the key, from `--keys` or
 the signer's `/.well-known/http-message-signatures-directory`.
+
+Signing kit: `agentcheck keygen` writes a new Ed25519 private key as a JWK
+(never over an existing file, owner-only on Unix, never printed).
+`agentcheck publish --out <dir>` writes the public key directory at
+`<dir>/.well-known/http-message-signatures-directory`, and `--check <url>`
+signs a request with the key and verifies it against the live directory the
+way a server would, failing unless it verifies. The
+[signing guide](docs/signing.md) walks through it.
 
 `--sarif <path>` also writes the findings as a SARIF 2.1.0 log for
 code-scanning views: one result per finding and per failed or warning piece
@@ -152,7 +167,7 @@ python3 -m http.server -d web 8000     # then open http://localhost:8000
 | `agentcheck-inspect` | The checks that fetch: a card with all its evidence, a request with its signer's keys (cached) |
 | `agentcheck-policy` | TOML policy: evidence in, allow, deny or ask out |
 | `agentcheck-tower` | Tower layer for servers: verify, judge, 403 or pass the verdict on |
-| `agentcheck-client` | For agents: sign requests, check the target's card, `reqwest-middleware` adapter |
+| `agentcheck-client` | For agents: key files, sign requests (on by default), check the target's card, `reqwest-middleware` adapter |
 | `agentcheck-wasm` | Card, origin and lint checks for the browser (`checkCard`) |
 | `agentcheck` | The CLI |
 | `bindings/python` | The `agentcheck` Python package (FastAPI dependency, httpx auth), built with maturin |

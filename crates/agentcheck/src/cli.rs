@@ -1,8 +1,8 @@
 //! Argument parsing and command dispatch.
 
-use crate::args::{CardArgs, RequestArgs};
+use crate::args::{CardArgs, KeygenArgs, PublishArgs, RequestArgs};
 use crate::input::{self, Source};
-use crate::{evidence, exit, keys, output, report::Report, sarif};
+use crate::{evidence, exit, keygen, keys, output, publish, report::Report, sarif};
 use agentcheck_core::Outcome;
 use agentcheck_inspect::card::CardKeys;
 use agentcheck_sig::KeySet;
@@ -23,6 +23,10 @@ enum Command {
     Card(CardArgs),
     /// Check the Web Bot Auth signature on a captured HTTP request.
     Request(RequestArgs),
+    /// Make an Ed25519 key pair for an agent to sign its requests with.
+    Keygen(KeygenArgs),
+    /// Write an agent's public key directory, or check the live one.
+    Publish(PublishArgs),
 }
 
 /// Run the parsed command and return the process exit code.
@@ -30,6 +34,8 @@ pub async fn run(cli: Cli) -> u8 {
     match cli.command {
         Command::Card(args) => card(args).await,
         Command::Request(args) => request(args).await,
+        Command::Keygen(args) => keygen::run(&args),
+        Command::Publish(args) => publish::run(args).await,
     }
 }
 
@@ -82,7 +88,8 @@ async fn request(args: RequestArgs) -> u8 {
     }
 }
 
-fn exit_code(outcome: Outcome, strict: bool) -> u8 {
+/// The exit code for `outcome`.
+pub fn exit_code(outcome: Outcome, strict: bool) -> u8 {
     match outcome {
         Outcome::Fail => exit::FAILED,
         Outcome::Warn if strict => exit::WARNINGS,

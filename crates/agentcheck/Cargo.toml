@@ -14,6 +14,7 @@ path = "src/main.rs"
 
 [dependencies]
 agentcheck-card.workspace = true
+agentcheck-client.workspace = true
 agentcheck-core.workspace = true
 agentcheck-fetch.workspace = true
 agentcheck-origin.workspace = true
@@ -21,6 +22,7 @@ agentcheck-sig.workspace = true
 agentcheck-inspect.workspace = true
 anstream = "1"
 anstyle = "1"
+http.workspace = true
 clap = { version = "4.5", features = ["derive"] }
 serde.workspace = true
 serde_json.workspace = true
