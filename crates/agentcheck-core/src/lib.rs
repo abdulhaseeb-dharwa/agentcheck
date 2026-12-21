@@ -7,9 +7,11 @@
 
 mod evidence;
 mod finding;
+mod rating;
 
 pub use evidence::{EvidenceRecord, EvidenceStatus, EvidenceType};
 pub use finding::{Finding, Outcome, Severity};
+pub use rating::Rating;
 
 use serde::{Deserialize, Serialize};
 

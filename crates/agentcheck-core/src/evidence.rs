@@ -20,6 +20,9 @@ pub enum EvidenceType {
     DomainControl,
     /// Proof of possession of a key.
     KeyPossession,
+    /// An agent named in `User-Agent`, checked against its vendor's
+    /// published IP ranges or reverse DNS.
+    AgentClaim,
 }
 
 /// The outcome of one piece of evidence.
