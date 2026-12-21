@@ -15,6 +15,7 @@ publish = false
 agentcheck-core = { path = "crates/agentcheck-core", version = "0.6.0" }
 agentcheck-fetch = { path = "crates/agentcheck-fetch", version = "0.6.0" }
 agentcheck-card = { path = "crates/agentcheck-card", version = "0.6.0" }
+agentcheck-claim = { path = "crates/agentcheck-claim", version = "0.6.0" }
 agentcheck-origin = { path = "crates/agentcheck-origin", version = "0.6.0" }
 agentcheck-lint = { path = "crates/agentcheck-lint", version = "0.6.0" }
 agentcheck-sig = { path = "crates/agentcheck-sig", version = "0.6.0" }
