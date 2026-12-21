@@ -33,6 +33,7 @@ dependencies = [
  "thiserror",
  "url",
  "web-bot-auth",
+ "zeroize",
 ]
 
 [[package]]

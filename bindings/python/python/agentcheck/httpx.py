@@ -4,8 +4,11 @@
     from agentcheck import CardChecker, Signer
     from agentcheck.httpx import AgentAuth
 
-    auth = AgentAuth(Signer(seed, "https://me.example/keys"), CardChecker(policy))
+    signer = Signer.from_jwk(open("agent-key.jwk").read(), "https://me.example")
+    auth = AgentAuth(signer, CardChecker(policy))
     httpx.get("https://shop.example/rooms", auth=auth)
+
+It signs every request. ``AgentAuth.unsigned(checker)`` skips signing.
 """
 
 from __future__ import annotations
@@ -20,15 +23,25 @@ __all__ = ["AgentAuth"]
 
 
 class AgentAuth(httpx.Auth):
-    """Checks the target's card (when a checker is given), raises
-    ``Blocked`` when the policy denies it, and signs the request (when a
-    signer is given). Works with ``httpx.Client`` and ``httpx.AsyncClient``.
+    """Signs every request, after checking the target's card (when a
+    checker is given) and raising ``Blocked`` when the policy denies it.
+    Works with ``httpx.Client`` and ``httpx.AsyncClient``.
     """
 
-    def __init__(self, signer: Optional[Signer] = None,
-                 checker: Optional[CardChecker] = None) -> None:
-        self._signer = signer
+    def __init__(self, signer: Signer, checker: Optional[CardChecker] = None) -> None:
+        if signer is None:
+            raise TypeError("AgentAuth signs by default: pass a Signer, "
+                            "or use AgentAuth.unsigned() to send unsigned requests")
+        self._signer: Optional[Signer] = signer
         self._checker = checker
+
+    @classmethod
+    def unsigned(cls, checker: Optional[CardChecker] = None) -> "AgentAuth":
+        """An auth that only checks targets and signs nothing."""
+        auth = cls.__new__(cls)
+        auth._signer = None
+        auth._checker = checker
+        return auth
 
     def auth_flow(self, request: httpx.Request) -> Generator[httpx.Request, httpx.Response, None]:
         url = str(request.url)
