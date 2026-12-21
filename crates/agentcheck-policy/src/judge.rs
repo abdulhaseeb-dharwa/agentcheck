@@ -1,7 +1,7 @@
 //! Applying a policy to evidence.
 
-use crate::{Decision, Match, Policy, Verdict, reason};
-use agentcheck_core::{EvidenceRecord, EvidenceStatus, EvidenceType};
+use crate::{Decision, Identity, Match, Policy, Verdict, reason};
+use agentcheck_core::{EvidenceRecord, EvidenceStatus, EvidenceType, Rating};
 use agentcheck_origin::HostName;
 
 impl Policy {
@@ -15,27 +15,49 @@ impl Policy {
         operator: Option<HostName>,
         evidence: Vec<EvidenceRecord>,
     ) -> Verdict {
-        let (decision, reason) = self.decide(keyid.as_deref(), operator.as_ref(), &evidence);
+        let who = Identity {
+            keyid,
+            operator,
+            claimed: None,
+        };
+        self.judge_agent(who, evidence)
+    }
+
+    /// Decide about an agent shown to be `who` by `evidence`. When the
+    /// evidence is about a request (a request signature or a claim check),
+    /// the verdict carries its [`Rating`].
+    #[must_use]
+    pub fn judge_agent(&self, who: Identity, evidence: Vec<EvidenceRecord>) -> Verdict {
+        let (decision, reason) = self.decide(&who, &evidence);
+        let about_request = evidence.iter().any(|e| {
+            matches!(
+                e.evidence_type,
+                EvidenceType::KeyPossession | EvidenceType::AgentClaim
+            )
+        });
         Verdict {
             decision,
             reason,
-            keyid,
-            operator: operator.map(|h| h.to_string()),
+            keyid: who.keyid,
+            operator: who.operator.map(|h| h.to_string()),
+            claimed: who.claimed,
+            rating: about_request.then(|| Rating::from_evidence(&evidence)),
             evidence,
         }
     }
 
-    fn decide(
-        &self,
-        keyid: Option<&str>,
-        operator: Option<&HostName>,
-        evidence: &[EvidenceRecord],
-    ) -> (Decision, &'static str) {
+    fn decide(&self, who: &Identity, evidence: &[EvidenceRecord]) -> (Decision, &'static str) {
         let bad = |e: &EvidenceRecord| {
             matches!(e.status, EvidenceStatus::Failed | EvidenceStatus::Expired)
         };
-        if evidence.iter().any(bad) {
-            return (Decision::Deny, reason::EVIDENCE_FAILED);
+        if let Some(e) = evidence.iter().find(|e| bad(e)) {
+            let spoofed = e.evidence_type == EvidenceType::AgentClaim;
+            let why = if spoofed {
+                reason::CLAIM_MISMATCH
+            } else {
+                reason::EVIDENCE_FAILED
+            };
+            return (Decision::Deny, why);
         }
         if self.require.signed_request && !verified(evidence, EvidenceType::KeyPossession) {
             return (Decision::Deny, reason::SIGNED_REQUEST_REQUIRED);
@@ -43,7 +65,7 @@ impl Policy {
         if self.require.signed_card && !verified(evidence, EvidenceType::CardSignature) {
             return (Decision::Deny, reason::SIGNED_CARD_REQUIRED);
         }
-        if let Some(found) = self.rule_for(keyid, operator) {
+        if let Some(found) = self.rule_for(who) {
             return found;
         }
         let warned = evidence.iter().any(|e| e.status == EvidenceStatus::Warning);
@@ -53,24 +75,22 @@ impl Policy {
         }
     }
 
-    /// Key id rules first, then operator rules, each in file order.
-    fn rule_for(
-        &self,
-        keyid: Option<&str>,
-        operator: Option<&HostName>,
-    ) -> Option<(Decision, &'static str)> {
-        let by_key = self.rules.iter().find(|r| match (&r.what, keyid) {
-            (Match::KeyId(want), Some(got)) => want == got,
-            _ => false,
-        });
-        if let Some(rule) = by_key {
-            return Some((rule.decision, reason::KEYID_RULE));
-        }
-        let by_operator = self.rules.iter().find(|r| match (&r.what, operator) {
+    /// Key id rules first, then operator rules, then claimed-agent rules,
+    /// each in file order.
+    fn rule_for(&self, who: &Identity) -> Option<(Decision, &'static str)> {
+        let first = |test: &dyn Fn(&Match) -> bool, why| {
+            let rule = self.rules.iter().find(|r| test(&r.what));
+            rule.map(|r| (r.decision, why))
+        };
+        let key = |m: &Match| matches!((m, &who.keyid), (Match::KeyId(w), Some(g)) if w == g);
+        let op = |m: &Match| match (m, &who.operator) {
             (Match::Operator(claim), Some(host)) => claim.covers(host),
             _ => false,
-        });
-        by_operator.map(|r| (r.decision, reason::OPERATOR_RULE))
+        };
+        let named = |m: &Match| matches!((m, &who.claimed), (Match::Claimed(w), Some(g)) if w == g);
+        first(&key, reason::KEYID_RULE)
+            .or_else(|| first(&op, reason::OPERATOR_RULE))
+            .or_else(|| first(&named, reason::CLAIMED_RULE))
     }
 }
 

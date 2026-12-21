@@ -1,7 +1,7 @@
 //! A policy's answer about one agent, with the evidence behind it.
 
 use crate::Decision;
-use agentcheck_core::EvidenceRecord;
+use agentcheck_core::{EvidenceRecord, Rating};
 use serde::Serialize;
 
 /// What a policy decided about one agent, and why.
@@ -18,6 +18,13 @@ pub struct Verdict {
     /// by a card fetched from it over HTTPS).
     #[serde(skip_serializing_if = "Option::is_none")]
     pub operator: Option<String>,
+    /// The agent whose `User-Agent` claim matched its vendor's addresses.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub claimed: Option<String>,
+    /// For a request: verified, claimed and matched, claimed but wrong, or
+    /// unknown. Not set for a card.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub rating: Option<Rating>,
     /// The evidence the decision was made from.
     pub evidence: Vec<EvidenceRecord>,
 }

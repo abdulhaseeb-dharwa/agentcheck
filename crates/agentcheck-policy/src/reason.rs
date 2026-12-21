@@ -1,5 +1,8 @@
 //! Why a policy reached its decision, as the `reason` of a [`crate::Verdict`].
 
+/// The agent named in `User-Agent` sent from an address its vendor does
+/// not publish.
+pub const CLAIM_MISMATCH: &str = "claim_mismatch";
 /// Some evidence failed or expired.
 pub const EVIDENCE_FAILED: &str = "evidence_failed";
 /// The policy requires a verified request signature and there is none.
@@ -10,6 +13,8 @@ pub const SIGNED_CARD_REQUIRED: &str = "signed_card_required";
 pub const KEYID_RULE: &str = "keyid_rule";
 /// An `[[agent]]` rule matched the operator's domain.
 pub const OPERATOR_RULE: &str = "operator_rule";
+/// An `[[agent]]` rule matched the agent whose `User-Agent` claim matched.
+pub const CLAIMED_RULE: &str = "claimed_rule";
 /// Some evidence is a warning and the policy sets `on_warning`.
 pub const WARNING: &str = "warning";
 /// No rule matched.
