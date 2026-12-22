@@ -6,3 +6,9 @@ __pycache__/
 .venv/
 /dist
 web/pkg/
+/bindings/node/target
+/bindings/node/dist/
+/bindings/node/dist-test/
+/examples/*/dist/
+node_modules/
+*.node
