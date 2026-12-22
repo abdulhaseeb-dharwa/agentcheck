@@ -4,7 +4,9 @@ agentcheck inspects an AI agent by its A2A Agent Card and returns typed
 evidence about it. It never says an agent is "trusted"; it reports what it
 could and could not verify.
 
-**Status: v0.8.0 (TypeScript).** Fetch a card safely, validate it
+**Status: v1.0.0 (stable).** The JSON report format is frozen and
+published as a [JSON Schema](schema/v1.json), and SemVer applies from here:
+see [stability](docs/stability.md). Fetch a card safely, validate it
 against a pinned A2A schema, hash it reproducibly, check that the card and
 each endpoint sit inside the claimed domains, flag risky content, verify
 signed cards (JWS) and verify Web Bot Auth signatures on HTTP requests. Since

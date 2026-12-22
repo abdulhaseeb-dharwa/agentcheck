@@ -56,5 +56,3 @@ jobs:
   a card checked by URL point at the URL, not a file.
 - Code scanning on private repositories needs GitHub Advanced Security. The
   check itself and its pass or fail work without it.
-- While this repository is private, only workflows in it can use the
-  action. Other repositories can use it once the repository is public.

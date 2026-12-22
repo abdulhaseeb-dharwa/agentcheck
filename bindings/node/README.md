@@ -46,8 +46,9 @@ npm test               # TypeScript build and node:test
 The package loads `agentcheck.<platform>.node` from its folder, else the
 platform package `agentcheck-<platform>` (`linux-x64-gnu`, `darwin-arm64`,
 `darwin-x64`, `win32-x64-msvc`; layouts in `npm/`). CI builds all four and
-uploads them as artifacts. Nothing is published to npm before v1.0.0; the
-platform packages become `optionalDependencies` then.
+uploads them as artifacts. The release workflow publishes each platform
+package first, then this package with them added as `optionalDependencies`
+(see [releasing](../../docs/releasing.md)).
 
 This crate is its own Cargo workspace, so `cargo test --workspace` at the
 repository root never needs Node. Deno, Bun and edge runtimes are not
