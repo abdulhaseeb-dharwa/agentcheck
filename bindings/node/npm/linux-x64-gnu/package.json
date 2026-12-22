@@ -1,6 +1,6 @@
 {
   "name": "agentcheck-linux-x64-gnu",
-  "version": "0.8.0",
+  "version": "1.0.0",
   "description": "The agentcheck native core for linux-x64-gnu",
   "license": "MIT OR Apache-2.0",
   "repository": "github:abdulhaseeb-dharwa/agentcheck",

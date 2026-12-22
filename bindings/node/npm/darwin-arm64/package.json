@@ -1,6 +1,6 @@
 {
   "name": "agentcheck-darwin-arm64",
-  "version": "0.8.0",
+  "version": "1.0.0",
   "description": "The agentcheck native core for darwin-arm64",
   "license": "MIT OR Apache-2.0",
   "repository": "github:abdulhaseeb-dharwa/agentcheck",

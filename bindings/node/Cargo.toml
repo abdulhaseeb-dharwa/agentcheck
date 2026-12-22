@@ -1,7 +1,7 @@
 [package]
 name = "agentcheck-node"
 description = "Node bindings for agentcheck: sign and check agents in fetch, verify them in Express and Hono"
-version = "0.8.0"
+version = "1.0.0"
 edition = "2024"
 rust-version = "1.95"
 license = "MIT OR Apache-2.0"

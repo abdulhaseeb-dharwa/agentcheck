@@ -1,6 +1,6 @@
 {
   "name": "agentcheck-win32-x64-msvc",
-  "version": "0.8.0",
+  "version": "1.0.0",
   "description": "The agentcheck native core for win32-x64-msvc",
   "license": "MIT OR Apache-2.0",
   "repository": "github:abdulhaseeb-dharwa/agentcheck",

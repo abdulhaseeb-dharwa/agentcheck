@@ -1,6 +1,6 @@
 {
   "name": "agentcheck",
-  "version": "0.8.0",
+  "version": "1.0.0",
   "description": "Sign and check AI agents in fetch, and verify Web Bot Auth signed agents in Express and Hono",
   "license": "MIT OR Apache-2.0",
   "repository": "github:abdulhaseeb-dharwa/agentcheck",
