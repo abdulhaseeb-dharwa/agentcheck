@@ -3,16 +3,19 @@
 use crate::evidence::EVIDENCE_FAILED;
 use crate::exit;
 use crate::report::Report;
-use crate::request::RequestReport;
 use agentcheck_core::{EvidenceRecord, EvidenceStatus, EvidenceType, Finding, Outcome, Severity};
 use anstyle::{AnsiColor, Style};
 use serde::Serialize;
 use std::io::Write;
 
+mod request;
+
+pub use request::{claim, request};
+
 const RED: Style = AnsiColor::Red.on_default().bold();
 const YELLOW: Style = AnsiColor::Yellow.on_default().bold();
 const GREEN: Style = AnsiColor::Green.on_default().bold();
-const DIM: Style = Style::new().dimmed();
+pub(crate) const DIM: Style = Style::new().dimmed();
 
 /// A human-readable printer for one kind of report.
 type Human<T> = fn(&mut anstream::Stdout, &T) -> std::io::Result<()>;
@@ -22,7 +25,7 @@ pub fn report(report: &Report, json: bool) {
     emit(report, json, human);
 }
 
-fn emit<T: Serialize>(value: &T, json: bool, human: Human<T>) {
+pub(crate) fn emit<T: Serialize>(value: &T, json: bool, human: Human<T>) {
     let mut out = anstream::stdout();
     let _ = if json {
         serde_json::to_writer_pretty(&mut out, value)
@@ -33,28 +36,17 @@ fn emit<T: Serialize>(value: &T, json: bool, human: Human<T>) {
     };
 }
 
-fn headline(out: &mut impl Write, outcome: Outcome, subject: &str) -> std::io::Result<()> {
+pub(crate) fn headline(
+    out: &mut impl Write,
+    outcome: Outcome,
+    subject: &str,
+) -> std::io::Result<()> {
     let (style, label) = match outcome {
         Outcome::Pass => (GREEN, "PASS"),
         Outcome::Warn => (YELLOW, "WARN"),
         Outcome::Fail => (RED, "FAIL"),
     };
     writeln!(out, "{style}{label}{style:#} {subject}")
-}
-
-/// Print a request report to stdout.
-pub fn request(r: &RequestReport, json: bool) {
-    emit(r, json, request_human);
-}
-
-fn request_human(out: &mut impl Write, r: &RequestReport) -> std::io::Result<()> {
-    headline(out, r.outcome, &r.subject)?;
-    let authority = r.authority.as_deref().unwrap_or("none");
-    writeln!(out, "  {DIM}authority{DIM:#} {authority}")?;
-    if let Some(keys) = &r.keys {
-        writeln!(out, "  {DIM}keys{DIM:#}      {keys}")?;
-    }
-    r.evidence.iter().try_for_each(|e| evidence(out, e))
 }
 
 fn human(out: &mut impl Write, r: &Report) -> std::io::Result<()> {
@@ -83,7 +75,7 @@ fn human(out: &mut impl Write, r: &Report) -> std::io::Result<()> {
     r.evidence.iter().try_for_each(|e| evidence(out, e))
 }
 
-fn evidence(out: &mut impl Write, e: &EvidenceRecord) -> std::io::Result<()> {
+pub(crate) fn evidence(out: &mut impl Write, e: &EvidenceRecord) -> std::io::Result<()> {
     let (style, tag) = match e.status {
         EvidenceStatus::Verified => (GREEN, "verified"),
         EvidenceStatus::Failed => (RED, "failed"),
@@ -98,6 +90,7 @@ fn evidence(out: &mut impl Write, e: &EvidenceRecord) -> std::io::Result<()> {
         EvidenceType::ContentFlag => "content",
         EvidenceType::CardSignature => "card signature",
         EvidenceType::KeyPossession => "request signature",
+        EvidenceType::AgentClaim => "agent claim",
         _ => "evidence",
     };
     let host = e

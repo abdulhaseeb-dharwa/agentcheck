@@ -17,12 +17,36 @@ pub struct RequestArgs {
     /// Fail unless the request was signed for this host (and port, if not 443).
     #[arg(long, value_name = "HOST")]
     pub authority: Option<String>,
+    /// The address the request came from: when it is unsigned, check the
+    /// agent its `User-Agent` names against the vendor's addresses.
+    #[arg(long, value_name = "IP")]
+    pub peer: Option<std::net::IpAddr>,
     /// Print the report as JSON.
     #[arg(long)]
     pub json: bool,
     /// Exit 2 when there are warnings but no failures.
     #[arg(long)]
     pub strict: bool,
+}
+
+#[derive(Debug, Args)]
+pub struct ClaimArgs {
+    /// The `User-Agent` header, quoted.
+    #[arg(long, value_name = "HEADER")]
+    pub user_agent: String,
+    /// The address the request came from.
+    #[arg(long, value_name = "IP")]
+    pub ip: std::net::IpAddr,
+    /// Use this range list file for the agents named, instead of fetching
+    /// the vendor's.
+    #[arg(long, value_name = "PATH")]
+    pub ranges: Option<PathBuf>,
+    /// Skip the reverse DNS check; only range lists count.
+    #[arg(long)]
+    pub no_reverse_dns: bool,
+    /// Print the report as JSON.
+    #[arg(long)]
+    pub json: bool,
 }
 
 #[derive(Debug, Args)]

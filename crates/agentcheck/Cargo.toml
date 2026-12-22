@@ -14,6 +14,7 @@ path = "src/main.rs"
 
 [dependencies]
 agentcheck-card.workspace = true
+agentcheck-claim.workspace = true
 agentcheck-client.workspace = true
 agentcheck-core.workspace = true
 agentcheck-fetch.workspace = true

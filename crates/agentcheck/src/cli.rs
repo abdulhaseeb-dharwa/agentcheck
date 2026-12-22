@@ -1,6 +1,6 @@
 //! Argument parsing and command dispatch.
 
-use crate::args::{CardArgs, KeygenArgs, PublishArgs, RequestArgs};
+use crate::args::{CardArgs, ClaimArgs, KeygenArgs, PublishArgs, RequestArgs};
 use crate::input::{self, Source};
 use crate::{evidence, exit, keygen, keys, output, publish, report::Report, sarif};
 use agentcheck_core::Outcome;
@@ -23,6 +23,8 @@ enum Command {
     Card(CardArgs),
     /// Check the Web Bot Auth signature on a captured HTTP request.
     Request(RequestArgs),
+    /// Check the agent a User-Agent names against its vendor's published addresses.
+    Claim(ClaimArgs),
     /// Make an Ed25519 key pair for an agent to sign its requests with.
     Keygen(KeygenArgs),
     /// Write an agent's public key directory, or check the live one.
@@ -34,6 +36,7 @@ pub async fn run(cli: Cli) -> u8 {
     match cli.command {
         Command::Card(args) => card(args).await,
         Command::Request(args) => request(args).await,
+        Command::Claim(args) => claim(args).await,
         Command::Keygen(args) => keygen::run(&args),
         Command::Publish(args) => publish::run(args).await,
     }
@@ -79,11 +82,22 @@ fn trusted_keys(path: &Path) -> Result<KeySet, String> {
 async fn request(args: RequestArgs) -> u8 {
     let subject = args.from.display().to_string();
     let keys = args.keys.as_deref();
-    match crate::request::check(&args.from, keys, args.authority.as_deref()).await {
+    let authority = args.authority.as_deref();
+    match crate::request::check(&args.from, keys, authority, args.peer).await {
         Err(e) => output::input_error(&subject, &e, args.json),
         Ok(report) => {
             output::request(&report, args.json);
             exit_code(report.outcome, args.strict)
+        }
+    }
+}
+
+async fn claim(args: ClaimArgs) -> u8 {
+    match crate::claim::check(&args).await {
+        Err(e) => output::input_error(&args.user_agent, &e, args.json),
+        Ok(report) => {
+            output::claim(&report, args.json);
+            exit_code(report.outcome, false)
         }
     }
 }

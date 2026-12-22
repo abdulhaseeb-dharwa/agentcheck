@@ -9,6 +9,7 @@ async fn serve() -> String {
     let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
     let addr = listener.local_addr().unwrap().to_string();
     let router = app(&addr).unwrap();
+    let router = router.into_make_service_with_connect_info::<std::net::SocketAddr>();
     tokio::spawn(async move { axum::serve(listener, router).await });
     format!("http://{addr}/rooms")
 }
@@ -21,6 +22,7 @@ async fn signed_agent_is_let_in() {
     let body = res.text().await.unwrap();
     assert!(body.contains(r#""decision":"allow""#), "{body}");
     assert!(body.contains(r#""status":"verified""#), "{body}");
+    assert!(body.contains(r#""rating":"verified""#), "{body}");
 }
 
 #[tokio::test]

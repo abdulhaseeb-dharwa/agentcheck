@@ -2,6 +2,7 @@
 //! `python/agentcheck` wraps it for `FastAPI` and `httpx`.
 
 mod checker;
+mod claims;
 mod request;
 mod runtime;
 mod signer;

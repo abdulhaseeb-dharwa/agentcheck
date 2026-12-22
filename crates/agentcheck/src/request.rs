@@ -2,10 +2,12 @@
 
 use crate::keys;
 use crate::report::Tool;
-use agentcheck_core::{EvidenceRecord, Outcome, REPORT_FORMAT_VERSION};
+use agentcheck_core::{EvidenceRecord, EvidenceStatus, Outcome, REPORT_FORMAT_VERSION, Rating};
+use agentcheck_inspect::claim::ClaimChecker;
 use agentcheck_inspect::request::RequestVerifier;
 use agentcheck_sig::request::{MAX_REQUEST_BYTES, RequestKeys, authority, parse_request};
 use serde::Serialize;
+use std::net::IpAddr;
 use std::path::Path;
 use time::OffsetDateTime;
 
@@ -24,17 +26,21 @@ pub struct RequestReport {
     pub authority: Option<String>,
     /// Where the verification keys came from, if anywhere.
     pub keys: Option<String>,
-    /// The request signature evidence.
+    /// Verified, claimed and matched, claimed but wrong, or unknown.
+    pub rating: Rating,
+    /// The request signature evidence, and the claim evidence with `--peer`.
     pub evidence: Vec<EvidenceRecord>,
 }
 
 /// Check the request in `path`. Keys come from `keys_file` when given,
 /// otherwise from the signer's `Signature-Agent` directory. With
-/// `expected`, the request must have been signed for that authority.
+/// `expected`, the request must have been signed for that authority. With
+/// `peer`, an unsigned request's `User-Agent` claim is checked too.
 pub async fn check(
     path: &Path,
     keys_file: Option<&Path>,
     expected: Option<&str>,
+    peer: Option<IpAddr>,
 ) -> Result<RequestReport, String> {
     let bytes = crate::input::read_capped(path, MAX_REQUEST_BYTES)?;
     let req = parse_request(&bytes).map_err(|e| e.to_string())?;
@@ -55,15 +61,17 @@ pub async fn check(
             OffsetDateTime::now_utc(),
         )
         .await;
+    let mut evidence = vec![seen.evidence];
+    if let Some(ip) = peer.filter(|_| evidence[0].status != EvidenceStatus::Verified) {
+        let ua = req.headers().get(http::header::USER_AGENT);
+        let ua = ua.and_then(|v| v.to_str().ok());
+        let now = OffsetDateTime::now_utc();
+        evidence.push(ClaimChecker::new().check(ua, Some(ip), now).await.evidence);
+    }
     let source = keys_file.map(|p| p.display().to_string());
     let keys = source.or_else(|| seen.key_source.map(|u| u.to_string()));
     let subject = path.display().to_string();
-    Ok(RequestReport::new(
-        subject,
-        authority(&req),
-        keys,
-        vec![seen.evidence],
-    ))
+    Ok(RequestReport::new(subject, authority(&req), keys, evidence))
 }
 
 impl RequestReport {
@@ -79,6 +87,7 @@ impl RequestReport {
             tool: Tool::current(),
             subject,
             outcome: Outcome::from_evidence(&evidence),
+            rating: Rating::from_evidence(&evidence),
             authority,
             keys,
             evidence,

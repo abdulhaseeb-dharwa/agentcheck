@@ -39,8 +39,12 @@ struct PolicyFile {
 struct RuleFile {
     keyid: Option<String>,
     operator: Option<String>,
+    claimed: Option<String>,
     decision: Decision,
 }
+
+/// Longest agent name in a `claimed` rule.
+const MAX_AGENT_NAME: usize = 64;
 
 fn deny() -> Decision {
     Decision::Deny
@@ -52,8 +56,10 @@ impl Policy {
     /// # Errors
     ///
     /// [`PolicyError`] when the text is too big, not valid TOML, has unknown
-    /// keys, has too many rules, or a rule names neither or both of `keyid`
-    /// and `operator`, or an operator that is not a registrable domain.
+    /// keys, has too many rules, or a rule names other than exactly one of
+    /// `keyid`, `operator` and `claimed`, an operator that is not a
+    /// registrable domain, or an agent name that is not lowercase letters,
+    /// digits and `-`.
     pub fn parse(text: &str) -> Result<Self, PolicyError> {
         if text.len() > MAX_POLICY_BYTES {
             return Err(PolicyError::TooBig(text.len()));
@@ -88,17 +94,25 @@ fn rule(index: usize, raw: RuleFile) -> Result<Rule, PolicyError> {
         index,
         why: why.to_owned(),
     };
-    let what = match (raw.keyid, raw.operator) {
-        (Some(keyid), None) if !keyid.is_empty() => Match::KeyId(keyid),
-        (None, Some(domain)) => {
+    let what = match (raw.keyid, raw.operator, raw.claimed) {
+        (Some(keyid), None, None) if !keyid.is_empty() => Match::KeyId(keyid),
+        (None, Some(domain), None) => {
             let claim = DomainClaim::new(&domain, Scope::Subdomains, ClaimSource::Given);
             Match::Operator(claim.map_err(|e| bad(&e.to_string()))?)
         }
-        (Some(_), Some(_)) => return Err(bad("give keyid or operator, not both")),
-        _ => return Err(bad("give a keyid or an operator")),
+        (None, None, Some(name)) if agent_name(&name) => Match::Claimed(name),
+        (None, None, Some(_)) => return Err(bad("claimed must be an agent name like googlebot")),
+        (None, None, None) => return Err(bad("give a keyid, an operator or a claimed agent")),
+        _ => return Err(bad("give only one of keyid, operator and claimed")),
     };
     Ok(Rule {
         what,
         decision: raw.decision,
     })
+}
+
+/// A known agent's name: lowercase ASCII letters, digits and `-`.
+fn agent_name(name: &str) -> bool {
+    let ok = |c: char| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-';
+    !name.is_empty() && name.len() <= MAX_AGENT_NAME && name.chars().all(ok)
 }

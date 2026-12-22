@@ -4,14 +4,22 @@
 //! directly instead of fetching it from the agent's key directory (the
 //! fetcher only reaches public HTTPS hosts). In production, use
 //! `RequestVerifier::new()` and let it fetch keys from `Signature-Agent`.
+//!
+//! Unsigned requests that name a known agent in `User-Agent` are checked
+//! against that vendor's published addresses (fetched as needed), so every
+//! verdict carries a rating. Serve with [`axum::serve`] and
+//! `into_make_service_with_connect_info::<SocketAddr>()` so the layer can
+//! see each peer's address.
 
 use agentcheck_client::{AgentMiddleware, Signer};
 use agentcheck_sig::request::RequestKeys;
-use agentcheck_tower::{AgentCheckLayer, Policy, RequestVerifier, Verdict};
+use agentcheck_tower::{AgentCheckLayer, ClaimChecker, Policy, RequestVerifier, Verdict};
+use axum::extract::ConnectInfo;
 use axum::routing::get;
 use axum::{Extension, Json, Router};
 use reqwest_middleware::{ClientBuilder, ClientWithMiddleware};
 use std::error::Error;
+use std::net::SocketAddr;
 
 /// The demo agent's private key. Public on purpose: never use it for real.
 const DEMO_SEED: [u8; 32] = [42; 32];
@@ -42,7 +50,10 @@ pub fn app(authority: &str) -> Result<Router, Box<dyn Error>> {
         .with_keys(keys)
         .expect_authority(authority);
     let policy = Policy::parse(POLICY)?;
-    let layer = AgentCheckLayer::new(verifier, policy);
+    let layer = AgentCheckLayer::new(verifier, policy)
+        .with_claims(ClaimChecker::new(), |ext, _| {
+            ext.get::<ConnectInfo<SocketAddr>>().map(|c| c.0.ip())
+        });
     Ok(Router::new().route("/rooms", get(rooms)).layer(layer))
 }
 

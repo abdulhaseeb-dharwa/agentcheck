@@ -1,44 +1,47 @@
 //! The layer and the service it wraps around a handler.
 
+use crate::gate::{Gate, PeerAddr};
+use agentcheck_inspect::claim::ClaimChecker;
 use agentcheck_inspect::request::{RequestVerifier, head_of};
-use agentcheck_policy::{Policy, Verdict};
-use http::{Request, Response, StatusCode};
+use agentcheck_policy::Policy;
+use http::{Extensions, HeaderMap, Request, Response, StatusCode};
 use std::future::Future;
+use std::net::IpAddr;
 use std::pin::Pin;
 use std::sync::Arc;
 use std::task::{Context, Poll};
-use time::OffsetDateTime;
 use tower_layer::Layer;
 use tower_service::Service;
-
-/// What the layer shares across requests: the verifier (key cache, nonce
-/// store) and the policy.
-struct Gate {
-    verifier: RequestVerifier,
-    policy: Policy,
-}
-
-impl Gate {
-    async fn judge(&self, head: Request<()>) -> Verdict {
-        let found = self.verifier.verify(&head, OffsetDateTime::now_utc()).await;
-        self.policy
-            .judge(found.keyid, found.operator, vec![found.evidence])
-    }
-}
 
 /// Wraps a service so every request is verified and judged first.
 #[derive(Clone)]
 pub struct AgentCheckLayer {
-    gate: Arc<Gate>,
+    gate: Gate,
 }
 
 impl AgentCheckLayer {
-    /// Verify with `verifier` and decide with `policy`.
+    /// Verify with `verifier` and decide with `policy`. Without
+    /// [`Self::with_claims`], unsigned requests are rated `unknown`.
     #[must_use]
     pub fn new(verifier: RequestVerifier, policy: Policy) -> Self {
         Self {
-            gate: Arc::new(Gate { verifier, policy }),
+            gate: Gate::new(verifier, policy),
         }
+    }
+
+    /// Also check unsigned requests' `User-Agent` claims with `checker`,
+    /// against the address `peer` finds. In axum, serve with
+    /// `into_make_service_with_connect_info::<SocketAddr>()` and pass
+    /// `|ext, _| ext.get::<ConnectInfo<SocketAddr>>().map(|c| c.0.ip())`.
+    /// Behind a proxy, read the address it sets, from a proxy you trust.
+    #[must_use]
+    pub fn with_claims<F>(mut self, checker: ClaimChecker, peer: F) -> Self
+    where
+        F: Fn(&Extensions, &HeaderMap) -> Option<IpAddr> + Send + Sync + 'static,
+    {
+        let peer: PeerAddr = Arc::new(peer);
+        self.gate = self.gate.with_claims(checker, peer);
+        self
     }
 }
 
@@ -48,7 +51,7 @@ impl<S> Layer<S> for AgentCheckLayer {
     fn layer(&self, inner: S) -> Self::Service {
         AgentCheck {
             inner,
-            gate: Arc::clone(&self.gate),
+            gate: self.gate.clone(),
         }
     }
 }
@@ -57,7 +60,7 @@ impl<S> Layer<S> for AgentCheckLayer {
 #[derive(Clone)]
 pub struct AgentCheck<S> {
     inner: S,
-    gate: Arc<Gate>,
+    gate: Gate,
 }
 
 type Boxed<T, E> = Pin<Box<dyn Future<Output = Result<T, E>> + Send>>;
@@ -80,10 +83,11 @@ where
     fn call(&mut self, mut req: Request<B>) -> Self::Future {
         let ready = self.inner.clone();
         let mut inner = std::mem::replace(&mut self.inner, ready);
-        let gate = Arc::clone(&self.gate);
+        let gate = self.gate.clone();
         let head = head_of(&req);
+        let peer = gate.peer_of(&req);
         Box::pin(async move {
-            let verdict = gate.judge(head).await;
+            let verdict = gate.judge(head, peer).await;
             if !verdict.proceeds() {
                 return Ok(forbidden());
             }

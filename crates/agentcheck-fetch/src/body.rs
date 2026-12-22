@@ -18,11 +18,6 @@ const KEY_TYPES: &[&str] = &[
 
 /// The media type, lowercased and without parameters, if it is allowed.
 pub(crate) fn check_content_type(resp: &Response, media: Media) -> Result<String, FetchError> {
-    let allowed = match media {
-        Media::Card => JSON_TYPES,
-        Media::PlainText => TEXT_TYPES,
-        Media::KeySet => KEY_TYPES,
-    };
     let raw = resp
         .headers()
         .get(CONTENT_TYPE)
@@ -34,6 +29,12 @@ pub(crate) fn check_content_type(resp: &Response, media: Media) -> Result<String
         .unwrap_or("")
         .trim()
         .to_ascii_lowercase();
+    let allowed = match media {
+        Media::Card => JSON_TYPES,
+        Media::PlainText => TEXT_TYPES,
+        Media::KeySet => KEY_TYPES,
+        Media::Any => return Ok(essence),
+    };
     if allowed.contains(&essence.as_str()) {
         Ok(essence)
     } else {

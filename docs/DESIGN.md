@@ -12,6 +12,7 @@ agentcheck (CLI)     agentcheck-tower     agentcheck-client     bindings/python
       ▼                ▼                    ▼               policy, inspect)
 agentcheck-inspect ◄───┴────────────────────┘
   ├── agentcheck-sig ──► agentcheck-core
+  ├── agentcheck-claim ──► agentcheck-core
   ├── agentcheck-lint ──► agentcheck-origin ──► agentcheck-core
   ├── agentcheck-origin ──► agentcheck-core
   ├── agentcheck-card ──► agentcheck-core
@@ -38,10 +39,14 @@ agentcheck-wasm (browser) ──► agentcheck-card, agentcheck-lint, agentcheck
   caller passes. **[convention]**
 - A lint that would fire on most real cards is noise: skip it or make it `info`,
   which never changes the outcome. **[convention]**
+- `agentcheck-claim` depends only on `core`. It knows the agents, matches
+  `User-Agent` tokens, parses vendor range lists and matches PTR names; it
+  never fetches or resolves. **[convention]**
 - `agentcheck-inspect` wires the checks that fetch: a card with all its
   evidence, and a request verified with its signer's keys (fetched through
-  `agentcheck-fetch`, cached with a size and time limit). It is the one place
-  the CLI, the tower layer and the client get evidence from. **[convention]**
+  `agentcheck-fetch`, cached with a size and time limit), and a `User-Agent`
+  claim checked against cached vendor lists and reverse DNS. It is the one
+  place the CLI, the tower layer and the client get evidence from. **[convention]**
 - `agentcheck-policy` depends on `core` and `origin`. It turns evidence into
   allow, deny or ask and never fetches. Deny is the default. **[convention]**
 - `agentcheck-tower` (servers) and `agentcheck-client` (agents) are thin: they
@@ -64,11 +69,12 @@ agentcheck-wasm (browser) ──► agentcheck-card, agentcheck-lint, agentcheck
 
 ## 2. I/O boundaries
 
-- `agentcheck-fetch` is the only crate that touches the network, DNS TXT lookups
-  included. Plain-text bodies are accepted only when a caller opts in
+- `agentcheck-fetch` is the only crate that touches the network, DNS TXT and
+  reverse lookups included. Plain-text bodies are accepted only when a caller opts in
   (`accept_plain_text`, used for origin proof files), and key-set media types
   only when a caller opts in (`accept_key_set`, used for `jku` and key
-  directories). **[convention]**
+  directories). Any type is accepted only for vendor range lists
+  (`accept_any_content_type`), whose body is then parsed strictly. **[convention]**
 - Library crates do no file I/O, read no environment, and print nothing.
   Output goes through return values. **[CI]** for printing (`print_stdout`,
   `print_stderr` lints); **[convention]** for files and environment.
@@ -112,13 +118,18 @@ agentcheck-wasm (browser) ──► agentcheck-card, agentcheck-lint, agentcheck
   most, 50 schema findings and 50 lint findings at most, 1 KiB proof files,
   8 proved hosts and 32 TXT records per lookup, 64 KiB and 1000 rules per policy
   file, 256 cached key sets and 256 cached card verdicts, 10,000 remembered
-  nonces. New inputs get a limit too. **[convention]**
+  nonces, 256 KiB and 20,000 prefixes per range list, 64 cached lists, 1,024
+  cached reverse DNS answers, 8 PTR names and 2 forward lookups per address,
+  3 s per DNS lookup, 1 KiB of `User-Agent` and 4 claimed agents per request.
+  New inputs get a limit too. **[convention]**
 - Host matching is by whole labels on IDNA-normalized names; IP literals never
   match a domain, and public suffixes can't be claimed. **[CI]** (look-alike tests)
 - No proxy, cookies, referer or ambient credentials on outbound requests. **[convention]**
 - Private keys are never printed, logged or overwritten. `keygen` creates the
   file new (owner-only on Unix); `AgentKey` wipes the key on drop and hides
   it from `Debug`. Tests check that output never holds it. **[CI]** (tests)
+- A stale vendor list is never trusted: it lowers a match to `unknown`.
+  A failed claim always denies. **[convention]**
 - Agents sign by default. Sending unsigned requests is an explicit choice
   (`AgentMiddleware::unsigned`, `AgentAuth.unsigned`). **[convention]**
 - `unsafe` is forbidden in every crate. The Python bindings only deny it,

@@ -13,7 +13,7 @@
 
 from __future__ import annotations
 
-from typing import Optional
+from typing import Dict, Optional
 
 from fastapi import HTTPException, Request
 
@@ -23,21 +23,29 @@ __all__ = ["SIGNED_AGENTS_ONLY", "AgentVerifier", "verify_agent"]
 
 
 class AgentVerifier:
-    """A dependency: verifies the request, answers 403 when the policy
-    denies, and otherwise hands the handler the ``Verdict``.
+    """A dependency: verifies the request (and, with ``claims=True``, the
+    agent an unsigned request names in ``User-Agent``), answers 403 when
+    the policy denies, and otherwise hands the handler the ``Verdict``.
 
     It is a plain function to FastAPI, so it runs in the threadpool and a
     key fetch never blocks the event loop.
     """
 
     def __init__(self, policy: Optional[str] = None, *, keys: Optional[str] = None,
-                 fetch_keys: bool = True, authority: Optional[str] = None) -> None:
+                 fetch_keys: bool = True, authority: Optional[str] = None,
+                 claims: bool = False, ranges: Optional[Dict[str, str]] = None,
+                 reverse_dns: bool = True) -> None:
         self._verifier = Verifier(policy, keys=keys, fetch_keys=fetch_keys,
-                                  authority=authority)
+                                  authority=authority, claims=claims, ranges=ranges,
+                                  reverse_dns=reverse_dns)
 
     def __call__(self, request: Request) -> Verdict:
+        """The peer is the connection's address. Behind a proxy, run uvicorn
+        with ``--proxy-headers`` and ``--forwarded-allow-ips`` set to the
+        proxies you trust, so this is the real client."""
+        peer = request.client.host if request.client else None
         verdict = self._verifier.verify(request.method, str(request.url),
-                                        request.headers.items())
+                                        request.headers.items(), peer)
         if not verdict.proceeds:
             raise HTTPException(status_code=403)
         return verdict

@@ -1,5 +1,50 @@
 # Changelog
 
+## [0.7.0] - unreleased
+
+Claim check: a useful answer for agents that don't sign.
+
+### Added
+- Every request now gets one rating: `verified` (signed), `claimed_matched`,
+  `claimed_wrong` or `unknown`. `Rating` is in `agentcheck-core`, with a new
+  `agent_claim` evidence type.
+- `agentcheck-claim` (new crate, no I/O): the built-in agents and where
+  their vendors publish addresses (Googlebot, Bingbot, Applebot, GPTBot,
+  ChatGPT-User, OAI-SearchBot, OAI-AdsBot, PerplexityBot, Perplexity-User,
+  ClaudeBot, Claude-User, Claude-SearchBot), whole-word `User-Agent`
+  matching, the vendors' shared `{"prefixes": [...]}` list format (bounded,
+  prefixes broader than /8 or /16 refused), and whole-label reverse DNS
+  name matching.
+- `agentcheck-inspect::claim::ClaimChecker`: fetches each list through the
+  safe fetcher (any content type, since OpenAI serves its lists as
+  `application/octet-stream`, but the body must parse as a range list; up
+  to 3 vetted redirects), refreshes it every
+  24 hours, retries a failed fetch after a minute, and keeps the old list
+  meanwhile. A list with no good fetch for 7 days is stale and makes the
+  claim `unknown`, never a match. Googlebot, Bingbot and Applebot are also
+  checked by forward-confirmed reverse DNS (cached 10 minutes). `refresh`
+  fetches every list at once, for a schedule.
+- `agentcheck-fetch`: `SystemResolver::reverse` and `forward`, 3 s each, and
+  `FetchConfig::accept_any_content_type` (range lists only; cards and keys
+  keep their strict types).
+- `AgentCheckLayer::with_claims(checker, peer)`: unsigned requests' claims
+  are checked against the peer address `peer` finds (in axum, from
+  `ConnectInfo`). The axum example does this.
+- Policy: `[[agent]] claimed = "googlebot"` rules, matched only when the
+  claim matched; a spoofed claim is always denied, with reason
+  `claim_mismatch`. `Policy::judge_agent(Identity, evidence)`.
+- CLI: `agentcheck claim --user-agent <ua> --ip <ip>` and
+  `agentcheck request --peer <ip>`; request reports carry the rating.
+- Python: `Verifier(..., claims=True, ranges=None, reverse_dns=True)` and
+  `verify(..., peer)`; `AgentVerifier` passes `request.client.host`;
+  `Verdict.rating` and `Verdict.claimed`.
+- `docs/claims.md`.
+
+### Changed (breaking)
+- `Verdict` has two new public fields, `claimed` and `rating` (both left
+  out of JSON when empty). Card verdicts carry no rating.
+- `EvidenceType` has a new variant, `AgentClaim` (it is `#[non_exhaustive]`).
+
 ## [0.6.0] - unreleased
 
 Signing kit: from no key to verified signed requests.

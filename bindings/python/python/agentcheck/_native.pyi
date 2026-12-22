@@ -1,11 +1,14 @@
-from typing import List, Optional, Tuple
+from typing import Dict, List, Optional, Tuple
 
 __version__: str
 
 class Verifier:
     def __init__(self, policy: Optional[str] = None, *, keys: Optional[str] = None,
-                 fetch_keys: bool = True, authority: Optional[str] = None) -> None: ...
-    def verify(self, method: str, url: str, headers: List[Tuple[str, str]]) -> str: ...
+                 fetch_keys: bool = True, authority: Optional[str] = None,
+                 claims: bool = False, ranges: Optional[Dict[str, str]] = None,
+                 reverse_dns: bool = True) -> None: ...
+    def verify(self, method: str, url: str, headers: List[Tuple[str, str]],
+               peer: Optional[str] = None) -> str: ...
 
 class Signer:
     keyid: str

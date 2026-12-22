@@ -17,15 +17,21 @@
 //! [[agent]]
 //! keyid = "poqkLGiymh_W0uP6PZFw-dvez3QJT5SolqXBCW38r0U"
 //! decision = "deny"
+//!
+//! [[agent]]
+//! claimed = "googlebot"     # an unsigned agent whose User-Agent claim matched
+//! decision = "allow"
 //! ```
 //!
-//! Failed or expired evidence always denies, whatever the rules say.
+//! Failed or expired evidence always denies, whatever the rules say, so a
+//! spoofed `User-Agent` (a claim that failed) is always refused.
 //! A [`Verdict`] carries the decision, why, and the evidence behind it.
 #![forbid(unsafe_code)]
 #![warn(missing_docs)]
 
 mod error;
 mod file;
+mod identity;
 mod judge;
 pub mod reason;
 mod verdict;
@@ -33,6 +39,7 @@ mod verdict;
 pub use agentcheck_core::Decision;
 pub use error::PolicyError;
 pub use file::{MAX_POLICY_BYTES, MAX_RULES, Require};
+pub use identity::Identity;
 pub use verdict::Verdict;
 
 use agentcheck_origin::DomainClaim;
@@ -52,6 +59,7 @@ pub struct Policy {
 enum Match {
     KeyId(String),
     Operator(DomainClaim),
+    Claimed(String),
 }
 
 #[derive(Debug, Clone)]
