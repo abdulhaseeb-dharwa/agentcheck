@@ -36,7 +36,7 @@ fn tokens_inside_other_words_are_not_claims() {
         "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0",
         "",
     ] {
-        assert!(names(ua).is_empty(), "{ua}");
+        assert_eq!(names(ua), Vec::<String>::new(), "{ua}");
     }
 }
 
@@ -58,5 +58,5 @@ fn several_claims_are_kept_in_list_order_and_capped() {
 #[test]
 fn only_the_start_of_a_long_header_is_read() {
     let ua = format!("{}Googlebot/2.1", "x ".repeat(600));
-    assert!(names(&ua).is_empty());
+    assert_eq!(names(&ua), Vec::<String>::new());
 }
