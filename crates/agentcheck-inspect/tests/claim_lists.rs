@@ -91,3 +91,26 @@ fn a_list_for_an_agent_without_a_url_is_refused() {
             .is_err()
     );
 }
+
+#[tokio::test]
+async fn a_body_that_is_not_a_range_list_is_not_trusted() {
+    for body in [
+        "\u{0}\u{1}binary",
+        "<html>not found</html>",
+        r#"{"keys": []}"#,
+    ] {
+        let source = Counting::new(Ok(body));
+        let checker = ClaimChecker::new()
+            .without_reverse_dns()
+            .with_list_source(source);
+        let found = checker
+            .check(Some(GOOGLEBOT_UA), Some(ip("192.0.2.77")), NOW)
+            .await;
+        assert_eq!(
+            found.evidence.reason.as_deref(),
+            Some("range_list_unavailable"),
+            "{body}"
+        );
+        assert_eq!(rating(&found), Rating::Unknown, "{body}");
+    }
+}

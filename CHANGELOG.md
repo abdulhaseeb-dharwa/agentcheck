@@ -16,13 +16,17 @@ Claim check: a useful answer for agents that don't sign.
   prefixes broader than /8 or /16 refused), and whole-label reverse DNS
   name matching.
 - `agentcheck-inspect::claim::ClaimChecker`: fetches each list through the
-  safe fetcher (JSON only, up to 3 vetted redirects), refreshes it every
+  safe fetcher (any content type, since OpenAI serves its lists as
+  `application/octet-stream`, but the body must parse as a range list; up
+  to 3 vetted redirects), refreshes it every
   24 hours, retries a failed fetch after a minute, and keeps the old list
   meanwhile. A list with no good fetch for 7 days is stale and makes the
   claim `unknown`, never a match. Googlebot, Bingbot and Applebot are also
   checked by forward-confirmed reverse DNS (cached 10 minutes). `refresh`
   fetches every list at once, for a schedule.
-- `agentcheck-fetch`: `SystemResolver::reverse` and `forward`, 3 s each.
+- `agentcheck-fetch`: `SystemResolver::reverse` and `forward`, 3 s each, and
+  `FetchConfig::accept_any_content_type` (range lists only; cards and keys
+  keep their strict types).
 - `AgentCheckLayer::with_claims(checker, peer)`: unsigned requests' claims
   are checked against the peer address `peer` finds (in axum, from
   `ConnectInfo`). The axum example does this.

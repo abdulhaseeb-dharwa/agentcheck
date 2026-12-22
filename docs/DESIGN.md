@@ -73,7 +73,8 @@ agentcheck-wasm (browser) ──► agentcheck-card, agentcheck-lint, agentcheck
   reverse lookups included. Plain-text bodies are accepted only when a caller opts in
   (`accept_plain_text`, used for origin proof files), and key-set media types
   only when a caller opts in (`accept_key_set`, used for `jku` and key
-  directories). **[convention]**
+  directories). Any type is accepted only for vendor range lists
+  (`accept_any_content_type`), whose body is then parsed strictly. **[convention]**
 - Library crates do no file I/O, read no environment, and print nothing.
   Output goes through return values. **[CI]** for printing (`print_stdout`,
   `print_stderr` lints); **[convention]** for files and environment.

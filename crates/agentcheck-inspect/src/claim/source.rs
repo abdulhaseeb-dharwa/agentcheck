@@ -26,14 +26,18 @@ pub trait ClaimDns: Send + Sync {
     fn forward<'a>(&'a self, host: &'a str) -> SourceFuture<'a, Vec<IpAddr>>;
 }
 
-/// Range lists through the safe fetcher: HTTPS, JSON only, up to 3
-/// redirects (each vetted again), capped at [`MAX_LIST_BYTES`].
+/// Range lists through the safe fetcher: HTTPS, up to 3 redirects (each
+/// vetted again), capped at [`MAX_LIST_BYTES`]. Any content type is
+/// accepted, since vendors serve these lists loosely labelled (OpenAI as
+/// `application/octet-stream`); the body must still parse as a range list.
 pub(super) struct FetchLists;
 
 impl ListSource for FetchLists {
     fn get<'a>(&'a self, url: &'a str) -> SourceFuture<'a, Vec<u8>> {
         Box::pin(async move {
-            let mut config = FetchConfig::default().with_max_redirects(3);
+            let mut config = FetchConfig::default()
+                .with_max_redirects(3)
+                .accept_any_content_type();
             config.max_body_bytes = MAX_LIST_BYTES;
             let client = Fetcher::new(config).map_err(|e| e.to_string())?;
             let fetched = client.fetch(url).await.map_err(|e| e.to_string())?;

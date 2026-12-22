@@ -32,6 +32,8 @@ pub(crate) enum Media {
     PlainText,
     /// Key sets: JSON, JWK Set or a Web Bot Auth key directory.
     KeySet,
+    /// Any type: the caller parses the body strictly instead.
+    Any,
 }
 
 /// Test-only escape hatches. Both stay `false` unless `test-util` is on.
@@ -83,6 +85,16 @@ impl FetchConfig {
     #[must_use]
     pub fn accept_key_set(mut self) -> Self {
         self.media = Media::KeySet;
+        self
+    }
+
+    /// Accept any content type, for documents whose servers label them
+    /// loosely (vendor IP range lists are served as
+    /// `application/octet-stream`). The caller must parse the body
+    /// strictly; every other rule, the body cap included, still applies.
+    #[must_use]
+    pub fn accept_any_content_type(mut self) -> Self {
+        self.media = Media::Any;
         self
     }
 

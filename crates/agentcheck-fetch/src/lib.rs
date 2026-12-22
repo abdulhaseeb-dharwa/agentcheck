@@ -5,7 +5,8 @@
 //!   pinned to the vetted addresses, which blocks DNS rebinding.
 //! - Redirects are off by default; when on, each hop is vetted again (max 3).
 //! - Timeouts, a body cap, JSON content types only (or `text/plain` for proof
-//!   files), no proxy, no cookies and no ambient auth headers.
+//!   files, or any type for range lists the caller parses strictly), no
+//!   proxy, no cookies and no ambient auth headers.
 //! - [`SystemResolver::txt`] reads DNS TXT records for origin proofs;
 //!   [`SystemResolver::reverse`] and [`SystemResolver::forward`] confirm a
 //!   crawler's reverse DNS.
