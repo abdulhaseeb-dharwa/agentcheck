@@ -1,0 +1,195 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/abdulhaseeb-dharwa/agentcheck/main/schema/v1.json",
+  "title": "agentcheck report format 1.x",
+  "description": "Every JSON document agentcheck emits with a format_version of 1.x, and the policy verdict. See docs/evidence-schema.md for the stability rules.",
+  "oneOf": [
+    { "$ref": "#/$defs/card_report" },
+    { "$ref": "#/$defs/request_report" },
+    { "$ref": "#/$defs/claim_report" },
+    { "$ref": "#/$defs/verdict" }
+  ],
+  "$defs": {
+    "code": { "type": "string", "pattern": "^[a-z0-9_]+$" },
+    "nullable_string": { "type": ["string", "null"] },
+    "format_version": { "type": "string", "pattern": "^1\\.[0-9]+$" },
+    "outcome": { "enum": ["pass", "warn", "fail"] },
+    "rating": { "enum": ["verified", "claimed_matched", "claimed_wrong", "unknown"] },
+    "tool": {
+      "type": "object",
+      "required": ["name", "version"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "const": "agentcheck" },
+        "version": { "type": "string" }
+      }
+    },
+    "evidence_type": {
+      "enum": [
+        "card_origin_control", "endpoint_origin_control", "card_signature", "content_flag",
+        "domain_control", "key_possession", "agent_claim"
+      ]
+    },
+    "evidence_status": {
+      "enum": [
+        "pending", "verified", "failed", "expired", "revoked", "not_present", "warning",
+        "info", "acknowledged"
+      ]
+    },
+    "evidence_record": {
+      "type": "object",
+      "required": ["type", "method", "status"],
+      "additionalProperties": false,
+      "properties": {
+        "type": { "$ref": "#/$defs/evidence_type" },
+        "method": { "$ref": "#/$defs/code" },
+        "status": { "$ref": "#/$defs/evidence_status" },
+        "host": { "type": "string" },
+        "reason": { "$ref": "#/$defs/code" },
+        "detail": { "type": "string" },
+        "verified_at": { "type": "string", "format": "date-time" },
+        "expires_at": { "type": "string", "format": "date-time" }
+      }
+    },
+    "evidence": { "type": "array", "items": { "$ref": "#/$defs/evidence_record" } },
+    "finding": {
+      "type": "object",
+      "required": ["severity", "code", "path", "message"],
+      "additionalProperties": false,
+      "properties": {
+        "severity": { "enum": ["info", "warning", "error"] },
+        "code": { "$ref": "#/$defs/code" },
+        "path": { "type": "string" },
+        "message": { "type": "string" }
+      }
+    },
+    "normalized_card": {
+      "type": "object",
+      "required": ["name", "version", "provider", "interfaces", "skills", "signatures"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string" },
+        "version": { "type": "string" },
+        "provider": { "$ref": "#/$defs/nullable_string" },
+        "interfaces": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["url", "binding", "protocol_version"],
+            "additionalProperties": false,
+            "properties": {
+              "url": { "type": "string" },
+              "binding": { "type": "string" },
+              "protocol_version": { "type": "string" }
+            }
+          }
+        },
+        "skills": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "name"],
+            "additionalProperties": false,
+            "properties": { "id": { "type": "string" }, "name": { "type": "string" } }
+          }
+        },
+        "signatures": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "source": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": ["kind"],
+          "additionalProperties": false,
+          "properties": { "kind": { "const": "file" } }
+        },
+        {
+          "type": "object",
+          "required": ["kind", "final_url", "redirects", "peer", "content_type"],
+          "additionalProperties": false,
+          "properties": {
+            "kind": { "const": "url" },
+            "final_url": { "type": "string" },
+            "redirects": { "type": "array", "items": { "type": "string" } },
+            "peer": { "$ref": "#/$defs/nullable_string" },
+            "content_type": { "type": "string" }
+          }
+        }
+      ]
+    },
+    "card_report": {
+      "description": "agentcheck card --json",
+      "type": "object",
+      "required": [
+        "format_version", "tool", "subject", "source", "outcome", "schema_version",
+        "card_sha256", "findings", "card", "claims", "evidence"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "format_version": { "$ref": "#/$defs/format_version" },
+        "tool": { "$ref": "#/$defs/tool" },
+        "subject": { "type": "string" },
+        "source": { "$ref": "#/$defs/source" },
+        "outcome": { "$ref": "#/$defs/outcome" },
+        "schema_version": { "enum": ["1.0", "0.3.0", null] },
+        "card_sha256": {
+          "oneOf": [{ "type": "string", "pattern": "^[0-9a-f]{64}$" }, { "type": "null" }]
+        },
+        "findings": { "type": "array", "items": { "$ref": "#/$defs/finding" } },
+        "card": { "oneOf": [{ "$ref": "#/$defs/normalized_card" }, { "type": "null" }] },
+        "claims": { "type": "array", "items": { "type": "string" } },
+        "evidence": { "$ref": "#/$defs/evidence" }
+      }
+    },
+    "request_report": {
+      "description": "agentcheck request --json",
+      "type": "object",
+      "required": [
+        "format_version", "tool", "subject", "outcome", "authority", "keys", "rating", "evidence"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "format_version": { "$ref": "#/$defs/format_version" },
+        "tool": { "$ref": "#/$defs/tool" },
+        "subject": { "type": "string" },
+        "outcome": { "$ref": "#/$defs/outcome" },
+        "authority": { "$ref": "#/$defs/nullable_string" },
+        "keys": { "$ref": "#/$defs/nullable_string" },
+        "rating": { "$ref": "#/$defs/rating" },
+        "evidence": { "$ref": "#/$defs/evidence" }
+      }
+    },
+    "claim_report": {
+      "description": "agentcheck claim --json",
+      "type": "object",
+      "required": ["format_version", "tool", "subject", "peer", "outcome", "rating", "evidence"],
+      "additionalProperties": false,
+      "properties": {
+        "format_version": { "$ref": "#/$defs/format_version" },
+        "tool": { "$ref": "#/$defs/tool" },
+        "subject": { "type": "string" },
+        "peer": { "type": "string" },
+        "outcome": { "$ref": "#/$defs/outcome" },
+        "rating": { "$ref": "#/$defs/rating" },
+        "agent": { "type": "string" },
+        "evidence": { "$ref": "#/$defs/evidence" }
+      }
+    },
+    "verdict": {
+      "description": "A policy verdict: agentcheck-policy's Verdict, and the JSON the Python and Node bindings return",
+      "type": "object",
+      "required": ["decision", "reason", "evidence"],
+      "additionalProperties": false,
+      "properties": {
+        "decision": { "enum": ["allow", "deny", "ask"] },
+        "reason": { "$ref": "#/$defs/code" },
+        "keyid": { "type": "string" },
+        "operator": { "type": "string" },
+        "claimed": { "type": "string" },
+        "rating": { "$ref": "#/$defs/rating" },
+        "evidence": { "$ref": "#/$defs/evidence" }
+      }
+    }
+  }
+}

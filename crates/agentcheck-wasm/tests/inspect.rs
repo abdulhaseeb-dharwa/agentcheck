@@ -74,7 +74,7 @@ fn bad_input_is_an_error_report() {
 fn json_report_matches_the_cli_shape() {
     let card = fixture("v0.3-minimal.json");
     let json: Value = serde_json::from_str(&check_card(&card, URL, "", "", 0.0)).unwrap();
-    assert_eq!(json["format_version"], "0.1");
+    assert_eq!(json["format_version"], "1.0");
     assert_eq!(json["outcome"], "pass");
     assert_eq!(json["card_sha256"].as_str().unwrap().len(), 64);
 }

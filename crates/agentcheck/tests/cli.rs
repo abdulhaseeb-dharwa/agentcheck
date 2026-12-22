@@ -48,7 +48,7 @@ fn exit_codes_follow_the_plan() {
 fn json_report_has_the_documented_shape() {
     let out = run(&["card", "--file", &fixture("v0.3-minimal.json"), "--json"]);
     let v: Value = serde_json::from_slice(&out.stdout).unwrap();
-    assert_eq!(v["format_version"], "0.1");
+    assert_eq!(v["format_version"], "1.0");
     assert_eq!(v["tool"]["name"], "agentcheck");
     assert_eq!(v["outcome"], "pass");
     assert_eq!(v["schema_version"], "0.3.0");
