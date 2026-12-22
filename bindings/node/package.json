@@ -1,0 +1,55 @@
+{
+  "name": "agentcheck",
+  "version": "0.8.0",
+  "description": "Sign and check AI agents in fetch, and verify Web Bot Auth signed agents in Express and Hono",
+  "license": "MIT OR Apache-2.0",
+  "repository": "github:abdulhaseeb-dharwa/agentcheck",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./express": {
+      "types": "./dist/express.d.ts",
+      "default": "./dist/express.js"
+    },
+    "./hono": {
+      "types": "./dist/hono.d.ts",
+      "default": "./dist/hono.js"
+    }
+  },
+  "files": [
+    "dist/*.js",
+    "dist/*.d.ts",
+    "agentcheck.*.node"
+  ],
+  "scripts": {
+    "build:native": "node scripts/build-native.mjs",
+    "build": "tsc -p tsconfig.json",
+    "test": "tsc -p tsconfig.json && tsc -p tsconfig.test.json && node --test \"dist-test/*.test.js\""
+  },
+  "peerDependencies": {
+    "express": ">=4.18",
+    "hono": ">=4"
+  },
+  "peerDependenciesMeta": {
+    "express": {
+      "optional": true
+    },
+    "hono": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.6",
+    "@types/node": "^22.20.8",
+    "express": "^5.3.0",
+    "hono": "^5.0.5",
+    "typescript": "^6.0.3"
+  }
+}

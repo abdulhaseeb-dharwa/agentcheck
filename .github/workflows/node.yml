@@ -1,0 +1,108 @@
+name: Node
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  lint:
+    name: Bindings format, clippy and types
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: bindings/node
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: bindings/node
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: cargo fmt --check
+      - run: cargo clippy --all-targets --locked -- -D warnings
+      - run: npm ci --ignore-scripts
+      - run: npm run build
+      - run: npx tsc -p tsconfig.test.json --noEmit
+
+  binaries:
+    name: Binary (${{ matrix.triple }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-latest, triple: linux-x64-gnu, target: x86_64-unknown-linux-gnu }
+          - { os: macos-latest, triple: darwin-arm64, target: aarch64-apple-darwin }
+          - { os: macos-latest, triple: darwin-x64, target: x86_64-apple-darwin, cross: true }
+          - { os: windows-latest, triple: win32-x64-msvc, target: x86_64-pc-windows-msvc }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: bindings/node
+          key: ${{ matrix.target }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build the native core
+        working-directory: bindings/node
+        run: node scripts/build-native.mjs ${{ matrix.target }} ${{ matrix.triple }}
+      - name: Test the package and the examples
+        if: ${{ !matrix.cross }}
+        shell: bash
+        run: |
+          (cd bindings/node && npm ci --ignore-scripts && npm test)
+          (cd examples/hono && npm ci --ignore-scripts && npm test)
+          (cd examples/express && npm ci --ignore-scripts && npm test)
+      - name: Lay out the platform package
+        shell: bash
+        run: |
+          cp bindings/node/agentcheck.${{ matrix.triple }}.node bindings/node/npm/${{ matrix.triple }}/
+          (cd bindings/node/npm/${{ matrix.triple }} && npm pack --dry-run)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: node-${{ matrix.triple }}
+          path: bindings/node/npm/${{ matrix.triple }}/
+          if-no-files-found: error
+
+  interop:
+    name: TypeScript, Rust and axum interop
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: |
+            .
+            bindings/node
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build the package, the Hono example and the axum example
+        run: |
+          (cd bindings/node && node scripts/build-native.mjs && npm ci --ignore-scripts && npm run build)
+          (cd examples/hono && npm ci --ignore-scripts && npm run build)
+          cargo build -p agentcheck-example-axum --bins --locked
+      - name: A TypeScript agent's signed fetch is verified by axum and Hono
+        run: |
+          ./target/debug/agentcheck-example-axum & (cd examples/hono && node dist/server.js &)
+          sleep 2
+          node examples/hono/dist/call.js http://127.0.0.1:3000/rooms
+          node examples/hono/dist/call.js http://127.0.0.1:8787/rooms
+          ./target/debug/call http://127.0.0.1:8787/rooms | grep -q '^200'
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8787/rooms)" = 403

@@ -1,5 +1,33 @@
 # Changelog
 
+## [0.8.0] - unreleased
+
+TypeScript: the same client and middleware for Node agents and servers.
+
+### Added
+- `bindings/node` (new): the `agentcheck` npm package. A napi-rs crate,
+  `agentcheck-node`, over the same core as the Python package (`Signer`,
+  `CardChecker`, `Verifier` with claims), in its own Cargo workspace so the
+  root never needs Node. TypeScript types included; ES modules; Node 20+.
+- `agentFetch(signer, { checker, fetch })`: a `fetch` that checks the
+  target's card by policy (throwing `Blocked` on deny) and signs every
+  request. `agentFetch.unsigned()` is the explicit way not to sign.
+- `agentcheck/express` and `agentcheck/hono`: middleware that verifies each
+  request, answers 403 on deny, and puts the `Verdict` on `req.verdict` or
+  `c.get("verdict")`. Express passes `req.ip` as the peer; Hono takes a
+  `peer` option.
+- `examples/hono` (server and TypeScript demo agent) and `examples/express`.
+  A TypeScript agent's signed fetch is verified by the axum example and the
+  Hono example, and the Rust agent gets into the Hono and Express servers.
+- A `Node` workflow: clippy and types, prebuilt binaries for
+  `linux-x64-gnu`, `darwin-arm64`, `darwin-x64` and `win32-x64-msvc`
+  (tested where they run, uploaded as artifacts in the `npm/` package
+  layouts), and the axum and Hono interop check. Nothing is published.
+
+### Changed
+- `scripts/check-file-length.sh` also checks TypeScript, JavaScript and
+  Python files.
+
 ## [0.7.0] - unreleased
 
 Claim check: a useful answer for agents that don't sign.
