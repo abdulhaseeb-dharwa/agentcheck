@@ -4,7 +4,7 @@ agentcheck inspects an AI agent by its A2A Agent Card and returns typed
 evidence about it. It never says an agent is "trusted"; it reports what it
 could and could not verify.
 
-**Status: v0.7.0 (claim check).** Fetch a card safely, validate it
+**Status: v0.8.0 (TypeScript).** Fetch a card safely, validate it
 against a pinned A2A schema, hash it reproducibly, check that the card and
 each endpoint sit inside the claimed domains, flag risky content, verify
 signed cards (JWS) and verify Web Bot Auth signatures on HTTP requests. Since
@@ -18,22 +18,26 @@ published key directory, and the clients sign by default: see the
 [signing guide](docs/signing.md). Since 0.7, an unsigned request that names
 a known agent in `User-Agent` (Googlebot, ChatGPT-User, ClaudeBot and
 others) is checked against that vendor's published addresses, and every
-request gets a rating: see the [claim check](docs/claims.md).
+request gets a rating: see the [claim check](docs/claims.md). Since 0.8,
+Node and TypeScript get the same client and middleware: a signing `fetch`,
+and Express and Hono middleware (see [`bindings/node`](bindings/node)).
 
 ## Two ways to use it
 
-- **Servers** add `agentcheck-tower` (axum, any tower stack) or
-  `agentcheck.fastapi.verify_agent` (Python). Each request's signature is
+- **Servers** add `agentcheck-tower` (axum, any tower stack),
+  `agentcheck.fastapi.verify_agent` (Python) or the Express or Hono
+  middleware from `agentcheck/express` and `agentcheck/hono` (Node). Each request's signature is
   verified, a [policy](#policy) decides allow, deny or ask, denied agents get
   403, and the handler gets the verdict.
 - **Agents** call through `agentcheck-client` (a `reqwest-middleware`
-  layer) or `agentcheck.httpx.AgentAuth` (Python). It checks the target's
+  layer), `agentcheck.httpx.AgentAuth` (Python) or `agentFetch` (Node). It checks the target's
   card by policy, refuses targets the policy denies, and signs each request
   (unless built unsigned, on purpose).
 
-Runnable examples: [`examples/axum`](examples/axum) and
-[`examples/fastapi`](examples/fastapi). A Rust agent and a Python agent each
-get into both servers.
+Runnable examples: [`examples/axum`](examples/axum),
+[`examples/fastapi`](examples/fastapi), [`examples/hono`](examples/hono) and
+[`examples/express`](examples/express). They share one demo agent: a Rust,
+Python or TypeScript agent gets into any of the servers.
 
 ## Policy
 
@@ -190,6 +194,7 @@ python3 -m http.server -d web 8000     # then open http://localhost:8000
 | `agentcheck-wasm` | Card, origin and lint checks for the browser (`checkCard`) |
 | `agentcheck` | The CLI |
 | `bindings/python` | The `agentcheck` Python package (FastAPI dependency, httpx auth), built with maturin |
+| `bindings/node` | The `agentcheck` npm package (signing `fetch`, Express and Hono middleware), built with napi-rs |
 
 ## What the fetcher refuses
 
@@ -214,7 +219,8 @@ The version is detected from the card's shape; `--schema` forces one.
 
 ## Code quality rules
 
-- No `.rs` file over 150 lines (`scripts/check-file-length.sh`, run in CI).
+- No source file (Rust, TypeScript, JavaScript, Python) over 150 lines
+  (`scripts/check-file-length.sh`, run in CI).
 - Clippy `pedantic` with warnings as errors; functions over 40 lines fail.
 - No `unwrap`, `expect` or `panic` in library code; `unsafe` is forbidden.
 - `cargo-deny`, `cargo-audit` and `cargo-machete` on every PR.
@@ -240,6 +246,15 @@ cd bindings/python
 python -m venv .venv && . .venv/bin/activate
 pip install maturin && maturin develop --release --extras test
 pytest tests ../../examples/fastapi
+```
+
+The Node package is its own Cargo workspace too. To build and test it (see
+[`bindings/node`](bindings/node)):
+
+```sh
+cd bindings/node
+npm ci --ignore-scripts && npm run build:native && npm test
+cd ../../examples/hono && npm ci --ignore-scripts && npm test
 ```
 
 ## License

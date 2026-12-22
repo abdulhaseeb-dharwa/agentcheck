@@ -6,10 +6,10 @@ How agentcheck is put together, and the rules new code follows.
 ## 1. Crate layering
 
 ```
-agentcheck (CLI)     agentcheck-tower     agentcheck-client     bindings/python
+agentcheck (CLI)     agentcheck-tower     agentcheck-client     bindings/python, bindings/node
       │                │       │            │        │                │
-      │                │       └──► agentcheck-policy ◄┘   (tower, client,
-      ▼                ▼                    ▼               policy, inspect)
+      │                │       └──► agentcheck-policy ◄┘   (client, policy,
+      ▼                ▼                    ▼                inspect, sig)
 agentcheck-inspect ◄───┴────────────────────┘
   ├── agentcheck-sig ──► agentcheck-core
   ├── agentcheck-claim ──► agentcheck-core
@@ -60,6 +60,10 @@ agentcheck-wasm (browser) ──► agentcheck-card, agentcheck-lint, agentcheck
 - `bindings/python` is its own Cargo workspace (so the root never needs
   Python) and only converts between Python and the crates above; the Python
   modules add the FastAPI and httpx glue. **[convention]**
+- `bindings/node` is the same for Node: its own Cargo workspace, napi-rs
+  conversions only, with the TypeScript in `ts/` adding the `fetch` wrapper
+  and the Express and Hono middleware. Express and Hono are optional peer
+  dependencies, imported as types only. **[convention]**
 - The `agentcheck` binary is the only crate that reads or writes files, prints
   and picks exit codes. **[convention]**
 - Dependencies point down this tree only. A cycle is impossible in Cargo; a
@@ -131,9 +135,14 @@ agentcheck-wasm (browser) ──► agentcheck-card, agentcheck-lint, agentcheck
 - A stale vendor list is never trusted: it lowers a match to `unknown`.
   A failed claim always denies. **[convention]**
 - Agents sign by default. Sending unsigned requests is an explicit choice
-  (`AgentMiddleware::unsigned`, `AgentAuth.unsigned`). **[convention]**
-- `unsafe` is forbidden in every crate. The Python bindings only deny it,
-  because PyO3's macros expand to unsafe code; they write none. **[CI]**
+  (`AgentMiddleware::unsigned`, `AgentAuth.unsigned`, `agentFetch.unsigned`).
+  **[convention]**
+- `unsafe` is forbidden in every crate. The Python and Node bindings only
+  deny it, because PyO3's and napi-rs's macros expand to unsafe code; they
+  write none. **[CI]**
+- Nothing is published to npm or PyPI before v1.0.0. Until then the npm
+  package is `private` and lists no platform packages, so an install never
+  pulls a package someone else could register under those names. **[convention]**
 - Parsing rejects duplicate JSON keys, so two readers can't see different cards. **[convention]**
 - Security issues go through `SECURITY.md`, not public issues.
 
@@ -151,7 +160,8 @@ agentcheck-wasm (browser) ──► agentcheck-card, agentcheck-lint, agentcheck
 
 ## 7. Size and style
 
-- No `.rs` file over 150 lines. **[CI]** (`scripts/check-file-length.sh`)
+- No source file (`.rs`, `.ts`, `.js`, `.mjs`, `.py`) over 150 lines.
+  **[CI]** (`scripts/check-file-length.sh`)
 - No function over 40 lines. **[CI]** (clippy `too_many_lines`)
 - Clippy pedantic with warnings as errors; rustfmt at width 100. **[CI]**
 - A file that nears 150 lines is split by responsibility, not by line count:
