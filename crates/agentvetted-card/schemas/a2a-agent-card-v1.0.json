@@ -1,0 +1,476 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:agentvetted:a2a-agent-card:1.0",
+  "$comment": "AgentCard for A2A v1.0, derived by hand from specification/a2a.proto at tag v1.0.1 (commit 3303592588e388e62e0f69f701af531d2f4e3991) using the ProtoJSON mapping (lowerCamelCase names, REQUIRED field_behavior -> required, oneof -> exactly one property). The upstream JSON Schema is a build artifact that is not committed to the A2A repo.",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string"
+    },
+    "description": {
+      "type": "string"
+    },
+    "supportedInterfaces": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/AgentInterface"
+      },
+      "minItems": 1
+    },
+    "provider": {
+      "$ref": "#/$defs/AgentProvider"
+    },
+    "version": {
+      "type": "string"
+    },
+    "documentationUrl": {
+      "type": "string"
+    },
+    "capabilities": {
+      "$ref": "#/$defs/AgentCapabilities"
+    },
+    "securitySchemes": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/SecurityScheme"
+      }
+    },
+    "securityRequirements": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/SecurityRequirement"
+      }
+    },
+    "defaultInputModes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "defaultOutputModes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "skills": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/AgentSkill"
+      }
+    },
+    "signatures": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/AgentCardSignature"
+      }
+    },
+    "iconUrl": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "name",
+    "description",
+    "supportedInterfaces",
+    "version",
+    "capabilities",
+    "defaultInputModes",
+    "defaultOutputModes",
+    "skills"
+  ],
+  "$defs": {
+    "AgentInterface": {
+      "type": "object",
+      "properties": {
+        "url": {
+          "type": "string"
+        },
+        "protocolBinding": {
+          "type": "string"
+        },
+        "tenant": {
+          "type": "string"
+        },
+        "protocolVersion": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "url",
+        "protocolBinding",
+        "protocolVersion"
+      ]
+    },
+    "AgentProvider": {
+      "type": "object",
+      "properties": {
+        "url": {
+          "type": "string"
+        },
+        "organization": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "url",
+        "organization"
+      ]
+    },
+    "AgentExtension": {
+      "type": "object",
+      "properties": {
+        "uri": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "required": {
+          "type": "boolean"
+        },
+        "params": {
+          "type": "object"
+        }
+      }
+    },
+    "AgentCapabilities": {
+      "type": "object",
+      "properties": {
+        "streaming": {
+          "type": "boolean"
+        },
+        "pushNotifications": {
+          "type": "boolean"
+        },
+        "extensions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/AgentExtension"
+          }
+        },
+        "extendedAgentCard": {
+          "type": "boolean"
+        }
+      }
+    },
+    "SecurityRequirement": {
+      "type": "object",
+      "properties": {
+        "schemes": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/StringList"
+          }
+        }
+      }
+    },
+    "StringList": {
+      "type": "object",
+      "properties": {
+        "list": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "AgentSkill": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "examples": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "inputModes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "outputModes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "securityRequirements": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SecurityRequirement"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "description",
+        "tags"
+      ]
+    },
+    "AgentCardSignature": {
+      "type": "object",
+      "properties": {
+        "protected": {
+          "type": "string"
+        },
+        "signature": {
+          "type": "string"
+        },
+        "header": {
+          "type": "object"
+        }
+      },
+      "required": [
+        "protected",
+        "signature"
+      ]
+    },
+    "APIKeySecurityScheme": {
+      "type": "object",
+      "properties": {
+        "description": {
+          "type": "string"
+        },
+        "location": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "location",
+        "name"
+      ]
+    },
+    "HTTPAuthSecurityScheme": {
+      "type": "object",
+      "properties": {
+        "description": {
+          "type": "string"
+        },
+        "scheme": {
+          "type": "string"
+        },
+        "bearerFormat": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "scheme"
+      ]
+    },
+    "OAuth2SecurityScheme": {
+      "type": "object",
+      "properties": {
+        "description": {
+          "type": "string"
+        },
+        "flows": {
+          "$ref": "#/$defs/OAuthFlows"
+        },
+        "oauth2MetadataUrl": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "flows"
+      ]
+    },
+    "OpenIdConnectSecurityScheme": {
+      "type": "object",
+      "properties": {
+        "description": {
+          "type": "string"
+        },
+        "openIdConnectUrl": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "openIdConnectUrl"
+      ]
+    },
+    "MutualTlsSecurityScheme": {
+      "type": "object",
+      "properties": {
+        "description": {
+          "type": "string"
+        }
+      }
+    },
+    "SecurityScheme": {
+      "type": "object",
+      "properties": {
+        "apiKeySecurityScheme": {
+          "$ref": "#/$defs/APIKeySecurityScheme"
+        },
+        "httpAuthSecurityScheme": {
+          "$ref": "#/$defs/HTTPAuthSecurityScheme"
+        },
+        "oauth2SecurityScheme": {
+          "$ref": "#/$defs/OAuth2SecurityScheme"
+        },
+        "openIdConnectSecurityScheme": {
+          "$ref": "#/$defs/OpenIdConnectSecurityScheme"
+        },
+        "mtlsSecurityScheme": {
+          "$ref": "#/$defs/MutualTlsSecurityScheme"
+        }
+      },
+      "additionalProperties": false,
+      "minProperties": 1,
+      "maxProperties": 1
+    },
+    "AuthorizationCodeOAuthFlow": {
+      "type": "object",
+      "properties": {
+        "authorizationUrl": {
+          "type": "string"
+        },
+        "tokenUrl": {
+          "type": "string"
+        },
+        "refreshUrl": {
+          "type": "string"
+        },
+        "scopes": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "pkceRequired": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "authorizationUrl",
+        "tokenUrl",
+        "scopes"
+      ]
+    },
+    "ClientCredentialsOAuthFlow": {
+      "type": "object",
+      "properties": {
+        "tokenUrl": {
+          "type": "string"
+        },
+        "refreshUrl": {
+          "type": "string"
+        },
+        "scopes": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "tokenUrl",
+        "scopes"
+      ]
+    },
+    "ImplicitOAuthFlow": {
+      "type": "object",
+      "properties": {
+        "authorizationUrl": {
+          "type": "string"
+        },
+        "refreshUrl": {
+          "type": "string"
+        },
+        "scopes": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "PasswordOAuthFlow": {
+      "type": "object",
+      "properties": {
+        "tokenUrl": {
+          "type": "string"
+        },
+        "refreshUrl": {
+          "type": "string"
+        },
+        "scopes": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "DeviceCodeOAuthFlow": {
+      "type": "object",
+      "properties": {
+        "deviceAuthorizationUrl": {
+          "type": "string"
+        },
+        "tokenUrl": {
+          "type": "string"
+        },
+        "refreshUrl": {
+          "type": "string"
+        },
+        "scopes": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "deviceAuthorizationUrl",
+        "tokenUrl",
+        "scopes"
+      ]
+    },
+    "OAuthFlows": {
+      "type": "object",
+      "properties": {
+        "authorizationCode": {
+          "$ref": "#/$defs/AuthorizationCodeOAuthFlow"
+        },
+        "clientCredentials": {
+          "$ref": "#/$defs/ClientCredentialsOAuthFlow"
+        },
+        "implicit": {
+          "$ref": "#/$defs/ImplicitOAuthFlow"
+        },
+        "password": {
+          "$ref": "#/$defs/PasswordOAuthFlow"
+        },
+        "deviceCode": {
+          "$ref": "#/$defs/DeviceCodeOAuthFlow"
+        }
+      },
+      "additionalProperties": false,
+      "minProperties": 1,
+      "maxProperties": 1
+    }
+  }
+}

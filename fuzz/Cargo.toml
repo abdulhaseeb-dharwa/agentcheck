@@ -1,5 +1,5 @@
 [package]
-name = "agentcheck-fuzz"
+name = "agentvetted-fuzz"
 version = "0.0.0"
 edition = "2024"
 publish = false
@@ -9,7 +9,7 @@ cargo-fuzz = true
 
 [dependencies]
 libfuzzer-sys = "0.4"
-agentcheck-card = { path = "../crates/agentcheck-card" }
+agentvetted-card = { path = "../crates/agentvetted-card" }
 
 [[bin]]
 name = "card_check"

@@ -1,5 +1,5 @@
 {
-  "name": "agentcheck-example-hono",
+  "name": "agentvetted-example-hono",
   "private": true,
   "type": "module",
   "scripts": {
@@ -10,7 +10,7 @@
   },
   "dependencies": {
     "@hono/node-server": "^2.1.13",
-    "agentcheck": "file:../../bindings/node",
+    "agentvetted": "file:../../bindings/node",
     "hono": "^5.0.5"
   },
   "devDependencies": {

@@ -1,11 +1,11 @@
 // Express middleware that only lets agents the policy allows through.
 //
 //     import express from "express";
-//     import { Verifier, SIGNED_AGENTS_ONLY } from "agentcheck";
-//     import { agentcheck } from "agentcheck/express";
+//     import { Verifier, SIGNED_AGENTS_ONLY } from "agentvetted";
+//     import { agentvetted } from "agentvetted/express";
 //
 //     const app = express();
-//     app.use(agentcheck(new Verifier(SIGNED_AGENTS_ONLY)));
+//     app.use(agentvetted(new Verifier(SIGNED_AGENTS_ONLY)));
 //     app.get("/rooms", (req, res) => res.json({ agent: req.verdict?.keyid }));
 
 import type { NextFunction, Request, RequestHandler, Response } from "express";
@@ -14,7 +14,7 @@ import type { Verdict, Verifier } from "./index.js";
 declare global {
   namespace Express {
     interface Request {
-      /** What agentcheck's policy decided about the calling agent. */
+      /** What agentvetted's policy decided about the calling agent. */
       verdict?: Verdict;
     }
   }
@@ -32,7 +32,7 @@ function headerPairs(raw: string[]): [string, string][] {
  * `Verdict` on `req.verdict` otherwise. The peer is `req.ip`: behind a
  * proxy, set Express's `trust proxy` to the proxies you trust.
  */
-export function agentcheck(verifier: Verifier): RequestHandler {
+export function agentvetted(verifier: Verifier): RequestHandler {
   return (req: Request, res: Response, next: NextFunction) => {
     const url = `${req.protocol}://${req.get("host") ?? ""}${req.originalUrl}`;
     verifier

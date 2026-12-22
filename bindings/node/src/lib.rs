@@ -1,4 +1,4 @@
-//! The native half of the `agentcheck` npm package. The TypeScript in
+//! The native half of the `agentvetted` npm package. The TypeScript in
 //! `ts/` wraps it: a signing `fetch`, and Express and Hono middleware.
 
 mod checker;

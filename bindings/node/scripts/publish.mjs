@@ -3,7 +3,7 @@
 //
 //   node scripts/publish.mjs <artifacts-dir> [--dry-run]
 //
-// <artifacts-dir> holds every platform's `agentcheck.<platform>.node`, as the
+// <artifacts-dir> holds every platform's `agentvetted.<platform>.node`, as the
 // release workflow downloads them. The repository's package.json never lists
 // the platform packages; they are added here, only after each one is
 // published, so an install can't pull a name that someone else registered. If a platform package fails to publish (for example, the

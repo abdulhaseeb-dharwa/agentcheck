@@ -1,7 +1,7 @@
 //! The claim check as the JavaScript `Verifier` sets it up.
 
 use crate::request::invalid;
-use agentcheck_inspect::claim::ClaimChecker;
+use agentvetted_inspect::claim::ClaimChecker;
 use std::collections::HashMap;
 use time::OffsetDateTime;
 

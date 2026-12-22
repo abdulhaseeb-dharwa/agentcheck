@@ -2,7 +2,7 @@
 
 from fastapi.testclient import TestClient
 
-from agentcheck.httpx import AgentAuth
+from agentvetted.httpx import AgentAuth
 from app import DEMO_SIGNER, create_app
 
 

@@ -1,7 +1,7 @@
 //! Sign outgoing requests, for agents.
 
 use crate::request::{head, invalid};
-use agentcheck_client::{AgentKey, sign};
+use agentvetted_client::{AgentKey, sign};
 use napi::bindgen_prelude::Uint8Array;
 use napi_derive::napi;
 use std::time::Duration;
@@ -9,7 +9,7 @@ use std::time::Duration;
 /// An agent's Ed25519 signing key and its `https` URL.
 #[napi]
 pub struct Signer {
-    inner: agentcheck_client::Signer,
+    inner: agentvetted_client::Signer,
 }
 
 #[napi]
@@ -25,7 +25,7 @@ impl Signer {
         Self::build(AgentKey::from_seed(seed), &agent, validity_secs)
     }
 
-    /// A signer for the private key file `agentcheck keygen` wrote (its
+    /// A signer for the private key file `agentvetted keygen` wrote (its
     /// text), for the agent at the `https` URL `agent`.
     #[napi(factory)]
     pub fn from_jwk(jwk: String, agent: String, validity_secs: Option<u32>) -> napi::Result<Self> {
@@ -69,7 +69,7 @@ impl Signer {
 impl Signer {
     fn build(key: AgentKey, agent: &str, validity_secs: Option<u32>) -> napi::Result<Self> {
         let agent = agent.parse().map_err(invalid)?;
-        let inner = agentcheck_client::Signer::from_key(key, agent).map_err(invalid)?;
+        let inner = agentvetted_client::Signer::from_key(key, agent).map_err(invalid)?;
         let secs = validity_secs.unwrap_or(300);
         let inner = inner.with_validity(Duration::from_secs(u64::from(secs)));
         Ok(Self { inner })

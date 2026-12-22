@@ -1,7 +1,7 @@
 {
-  "name": "agentcheck-win32-x64-msvc",
+  "name": "agentvetted-win32-x64-msvc",
   "version": "1.0.0",
-  "description": "The agentcheck native core for win32-x64-msvc",
+  "description": "The agentvetted native core for win32-x64-msvc",
   "license": "MIT OR Apache-2.0",
   "repository": "github:abdulhaseeb-dharwa/agentcheck",
   "private": true,
@@ -11,8 +11,8 @@
   "cpu": [
     "x64"
   ],
-  "main": "agentcheck.win32-x64-msvc.node",
+  "main": "agentvetted.win32-x64-msvc.node",
   "files": [
-    "agentcheck.win32-x64-msvc.node"
+    "agentvetted.win32-x64-msvc.node"
   ]
 }

@@ -3,17 +3,17 @@
 version = 4
 
 [[package]]
-name = "agentcheck"
+name = "agentvetted"
 version = "1.0.0"
 dependencies = [
- "agentcheck-card",
- "agentcheck-claim",
- "agentcheck-client",
- "agentcheck-core",
- "agentcheck-fetch",
- "agentcheck-inspect",
- "agentcheck-origin",
- "agentcheck-sig",
+ "agentvetted-card",
+ "agentvetted-claim",
+ "agentvetted-client",
+ "agentvetted-core",
+ "agentvetted-fetch",
+ "agentvetted-inspect",
+ "agentvetted-origin",
+ "agentvetted-sig",
  "anstream",
  "anstyle",
  "base64",
@@ -30,10 +30,10 @@ dependencies = [
 ]
 
 [[package]]
-name = "agentcheck-card"
+name = "agentvetted-card"
 version = "1.0.0"
 dependencies = [
- "agentcheck-core",
+ "agentvetted-core",
  "jsonschema",
  "serde",
  "serde_json",
@@ -43,10 +43,10 @@ dependencies = [
 ]
 
 [[package]]
-name = "agentcheck-claim"
+name = "agentvetted-claim"
 version = "1.0.0"
 dependencies = [
- "agentcheck-core",
+ "agentvetted-core",
  "ipnet",
  "serde",
  "serde_json",
@@ -54,14 +54,14 @@ dependencies = [
 ]
 
 [[package]]
-name = "agentcheck-client"
+name = "agentvetted-client"
 version = "1.0.0"
 dependencies = [
- "agentcheck-core",
- "agentcheck-inspect",
- "agentcheck-origin",
- "agentcheck-policy",
- "agentcheck-sig",
+ "agentvetted-core",
+ "agentvetted-inspect",
+ "agentvetted-origin",
+ "agentvetted-policy",
+ "agentvetted-sig",
  "async-trait",
  "base64",
  "ed25519-dalek",
@@ -80,7 +80,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "agentcheck-core"
+name = "agentvetted-core"
 version = "1.0.0"
 dependencies = [
  "serde",
@@ -89,12 +89,12 @@ dependencies = [
 ]
 
 [[package]]
-name = "agentcheck-example-axum"
+name = "agentvetted-example-axum"
 version = "1.0.0"
 dependencies = [
- "agentcheck-client",
- "agentcheck-sig",
- "agentcheck-tower",
+ "agentvetted-client",
+ "agentvetted-sig",
+ "agentvetted-tower",
  "axum",
  "http",
  "reqwest",
@@ -103,10 +103,10 @@ dependencies = [
 ]
 
 [[package]]
-name = "agentcheck-fetch"
+name = "agentvetted-fetch"
 version = "1.0.0"
 dependencies = [
- "agentcheck-fetch",
+ "agentvetted-fetch",
  "hickory-resolver",
  "ipnet",
  "reqwest",
@@ -116,16 +116,16 @@ dependencies = [
 ]
 
 [[package]]
-name = "agentcheck-inspect"
+name = "agentvetted-inspect"
 version = "1.0.0"
 dependencies = [
- "agentcheck-card",
- "agentcheck-claim",
- "agentcheck-core",
- "agentcheck-fetch",
- "agentcheck-lint",
- "agentcheck-origin",
- "agentcheck-sig",
+ "agentvetted-card",
+ "agentvetted-claim",
+ "agentvetted-core",
+ "agentvetted-fetch",
+ "agentvetted-lint",
+ "agentvetted-origin",
+ "agentvetted-sig",
  "base64",
  "ed25519-dalek",
  "http",
@@ -137,21 +137,21 @@ dependencies = [
 ]
 
 [[package]]
-name = "agentcheck-lint"
+name = "agentvetted-lint"
 version = "1.0.0"
 dependencies = [
- "agentcheck-core",
- "agentcheck-origin",
+ "agentvetted-core",
+ "agentvetted-origin",
  "serde_json",
  "unicode-security",
  "url",
 ]
 
 [[package]]
-name = "agentcheck-origin"
+name = "agentvetted-origin"
 version = "1.0.0"
 dependencies = [
- "agentcheck-core",
+ "agentvetted-core",
  "psl",
  "thiserror",
  "time",
@@ -159,11 +159,11 @@ dependencies = [
 ]
 
 [[package]]
-name = "agentcheck-policy"
+name = "agentvetted-policy"
 version = "1.0.0"
 dependencies = [
- "agentcheck-core",
- "agentcheck-origin",
+ "agentvetted-core",
+ "agentvetted-origin",
  "jsonschema",
  "serde",
  "serde_json",
@@ -172,10 +172,10 @@ dependencies = [
 ]
 
 [[package]]
-name = "agentcheck-sig"
+name = "agentvetted-sig"
 version = "1.0.0"
 dependencies = [
- "agentcheck-core",
+ "agentvetted-core",
  "base64",
  "ed25519-dalek",
  "http",
@@ -191,14 +191,14 @@ dependencies = [
 ]
 
 [[package]]
-name = "agentcheck-tower"
+name = "agentvetted-tower"
 version = "1.0.0"
 dependencies = [
- "agentcheck-client",
- "agentcheck-core",
- "agentcheck-inspect",
- "agentcheck-policy",
- "agentcheck-sig",
+ "agentvetted-client",
+ "agentvetted-core",
+ "agentvetted-inspect",
+ "agentvetted-policy",
+ "agentvetted-sig",
  "http",
  "time",
  "tokio",
@@ -208,13 +208,13 @@ dependencies = [
 ]
 
 [[package]]
-name = "agentcheck-wasm"
+name = "agentvetted-wasm"
 version = "1.0.0"
 dependencies = [
- "agentcheck-card",
- "agentcheck-core",
- "agentcheck-lint",
- "agentcheck-origin",
+ "agentvetted-card",
+ "agentvetted-core",
+ "agentvetted-lint",
+ "agentvetted-origin",
  "serde",
  "serde_json",
  "time",

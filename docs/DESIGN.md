@@ -1,59 +1,59 @@
 # Design rules
 
-How agentcheck is put together, and the rules new code follows.
+How agentvetted is put together, and the rules new code follows.
 **[CI]** marks a rule a CI job enforces. **[convention]** marks a rule held in review.
 
 ## 1. Crate layering
 
 ```
-agentcheck (CLI)     agentcheck-tower     agentcheck-client     bindings/python, bindings/node
+agentvetted (CLI)     agentvetted-tower     agentvetted-client     bindings/python, bindings/node
       │                │       │            │        │                │
-      │                │       └──► agentcheck-policy ◄┘   (client, policy,
+      │                │       └──► agentvetted-policy ◄┘   (client, policy,
       ▼                ▼                    ▼                inspect, sig)
-agentcheck-inspect ◄───┴────────────────────┘
-  ├── agentcheck-sig ──► agentcheck-core
-  ├── agentcheck-claim ──► agentcheck-core
-  ├── agentcheck-lint ──► agentcheck-origin ──► agentcheck-core
-  ├── agentcheck-origin ──► agentcheck-core
-  ├── agentcheck-card ──► agentcheck-core
-  ├── agentcheck-fetch
-  └── agentcheck-core
+agentvetted-inspect ◄───┴────────────────────┘
+  ├── agentvetted-sig ──► agentvetted-core
+  ├── agentvetted-claim ──► agentvetted-core
+  ├── agentvetted-lint ──► agentvetted-origin ──► agentvetted-core
+  ├── agentvetted-origin ──► agentvetted-core
+  ├── agentvetted-card ──► agentvetted-core
+  ├── agentvetted-fetch
+  └── agentvetted-core
 
-agentcheck-wasm (browser) ──► agentcheck-card, agentcheck-lint, agentcheck-origin, agentcheck-core
+agentvetted-wasm (browser) ──► agentvetted-card, agentvetted-lint, agentvetted-origin, agentvetted-core
 ```
 
-- `agentcheck-core` depends on no internal crate. It holds shared types only:
+- `agentvetted-core` depends on no internal crate. It holds shared types only:
   evidence, findings, outcomes, decisions. **[convention]**
-- `agentcheck-fetch` depends on no internal crate. It knows nothing about cards. **[convention]**
-- `agentcheck-card` depends only on `core`. It never fetches. **[convention]**
-- `agentcheck-origin` depends only on `core`. It decides whether a host is inside
+- `agentvetted-fetch` depends on no internal crate. It knows nothing about cards. **[convention]**
+- `agentvetted-card` depends only on `core`. It never fetches. **[convention]**
+- `agentvetted-origin` depends only on `core`. It decides whether a host is inside
   the claimed domains and turns that into evidence; it never fetches. Proof files
   and DNS TXT records are read by the CLI and passed in. **[convention]**
-- `agentcheck-lint` depends on `core` and `origin` (for the claimed domains). It
+- `agentvetted-lint` depends on `core` and `origin` (for the claimed domains). It
   reads the card's JSON and returns findings; it never fetches. `content_flags`
   turns its findings into `content_flag` evidence. **[convention]**
-- `agentcheck-sig` depends only on `core`. It verifies card JWS and Web Bot Auth
+- `agentvetted-sig` depends only on `core`. It verifies card JWS and Web Bot Auth
   request signatures from bytes it is given; key sets are fetched by the CLI
   and passed in. Request signature parsing is Cloudflare's `web-bot-auth`
   crate; the window, authority and nonce checks are ours, against a clock the
   caller passes. **[convention]**
 - A lint that would fire on most real cards is noise: skip it or make it `info`,
   which never changes the outcome. **[convention]**
-- `agentcheck-claim` depends only on `core`. It knows the agents, matches
+- `agentvetted-claim` depends only on `core`. It knows the agents, matches
   `User-Agent` tokens, parses vendor range lists and matches PTR names; it
   never fetches or resolves. **[convention]**
-- `agentcheck-inspect` wires the checks that fetch: a card with all its
+- `agentvetted-inspect` wires the checks that fetch: a card with all its
   evidence, and a request verified with its signer's keys (fetched through
-  `agentcheck-fetch`, cached with a size and time limit), and a `User-Agent`
+  `agentvetted-fetch`, cached with a size and time limit), and a `User-Agent`
   claim checked against cached vendor lists and reverse DNS. It is the one
   place the CLI, the tower layer and the client get evidence from. **[convention]**
-- `agentcheck-policy` depends on `core` and `origin`. It turns evidence into
+- `agentvetted-policy` depends on `core` and `origin`. It turns evidence into
   allow, deny or ask and never fetches. Deny is the default. **[convention]**
-- `agentcheck-tower` (servers) and `agentcheck-client` (agents) are thin: they
+- `agentvetted-tower` (servers) and `agentvetted-client` (agents) are thin: they
   call `inspect` and `policy` and move the verdict in and out of HTTP types.
   The client's `reqwest-middleware` adapter is behind its `reqwest` feature.
   **[convention]**
-- `agentcheck-wasm` depends on `card`, `origin`, `lint` and `core` only, so
+- `agentvetted-wasm` depends on `card`, `origin`, `lint` and `core` only, so
   it builds for `wasm32-unknown-unknown`. It never fetches: the page fetches
   the card and passes the text, the URLs and the time in. It returns the
   report as JSON and checks no signatures. **[CI]** (WASM job)
@@ -64,7 +64,7 @@ agentcheck-wasm (browser) ──► agentcheck-card, agentcheck-lint, agentcheck
   conversions only, with the TypeScript in `ts/` adding the `fetch` wrapper
   and the Express and Hono middleware. Express and Hono are optional peer
   dependencies, imported as types only. **[convention]**
-- The `agentcheck` binary is the only crate that reads or writes files, prints
+- The `agentvetted` binary is the only crate that reads or writes files, prints
   and picks exit codes. **[convention]**
 - Dependencies point down this tree only. A cycle is impossible in Cargo; a
   sideways edge (`card` → `fetch`) needs a design note in the PR. **[convention]**
@@ -73,7 +73,7 @@ agentcheck-wasm (browser) ──► agentcheck-card, agentcheck-lint, agentcheck
 
 ## 2. I/O boundaries
 
-- `agentcheck-fetch` is the only crate that touches the network, DNS TXT and
+- `agentvetted-fetch` is the only crate that touches the network, DNS TXT and
   reverse lookups included. Plain-text bodies are accepted only when a caller opts in
   (`accept_plain_text`, used for origin proof files), and key-set media types
   only when a caller opts in (`accept_key_set`, used for `jku` and key
@@ -91,7 +91,7 @@ agentcheck-wasm (browser) ──► agentcheck-card, agentcheck-lint, agentcheck
 - Library errors are typed enums built with `thiserror`, one per crate, in
   `error.rs`. Messages are lowercase and name the value that failed. **[convention]**
 - No `unwrap`, `expect`, `panic!` or `dbg!` in library code. Tests may use them. **[CI]**
-- A bad card is not an error. `agentcheck-card::check` always returns a report,
+- A bad card is not an error. `agentvetted-card::check` always returns a report,
   and problems become `Finding`s with a JSON pointer path. **[convention]**
 - An error means the input could not be read at all (fetch failed, file too big).
   The CLI maps it to exit code 3, as it does a usage error. **[convention]**
@@ -162,7 +162,7 @@ agentcheck-wasm (browser) ──► agentcheck-card, agentcheck-lint, agentcheck
 - Fixtures live in `tests/fixtures` and also seed the fuzz corpus. **[convention]**
 - The `card_check` fuzz target must build on every PR. **[CI]** Long runs are
   manual (`fuzz.yml`) until the repo is public.
-- `AGENTCHECK_CORPUS` points the corpus test at a folder of real cards. **[convention]**
+- `AGENTVETTED_CORPUS` points the corpus test at a folder of real cards. **[convention]**
 
 ## 7. Size and style
 
@@ -176,7 +176,7 @@ agentcheck-wasm (browser) ──► agentcheck-card, agentcheck-lint, agentcheck
 
 ## 8. Naming and module layout
 
-- Crates are `agentcheck-<area>`; the binary is `agentcheck`. **[convention]**
+- Crates are `agentvetted-<area>`; the binary is `agentvetted`. **[convention]**
 - One concept per module, named for the noun it owns (`target`, `resolve`,
   `version`). No `utils` or `helpers` modules. **[convention]**
 - `lib.rs` holds module declarations, re-exports and the crate's main entry

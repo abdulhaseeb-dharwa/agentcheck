@@ -8,22 +8,24 @@ published to crates.io (`publish = false`).
 
 ## One-time setup
 
-Do these once, before the first tag. If you rename the GitHub repository,
-do that first: the trusted publishers below name the repository.
+Do these once, before the first tag. The repository is still called
+`agentcheck`; if you rename it to `agentvetted` (Settings > General; GitHub
+redirects the old URL), do that first and use the new name below, since the
+trusted publishers name the repository.
 
 1. **GitHub environments.** In Settings > Environments, create `pypi` and
    `npm`. Give each a required reviewer (you) and limit deployments to tags
    matching `v*`. Nothing publishes until you approve it.
 2. **PyPI.** On pypi.org, under Your account > Publishing, add a pending
-   publisher: project `agentcheck`, owner `abdulhaseeb-dharwa`, repository
+   publisher: project `agentvetted`, owner `abdulhaseeb-dharwa`, repository
    `agentcheck`, workflow `release.yml`, environment `pypi`. The project is
    created by the first upload; no token is needed.
 3. **npm, first release.** npm's trusted publishing can only be set up for
    a package that exists, so the first release uses a token: create a
    granular access token that can publish new packages, with a short expiry,
    and save it as the `NPM_TOKEN` secret of the `npm` environment.
-4. **npm, after the first release.** For each package (`agentcheck` and the
-   four `agentcheck-<platform>` packages), open Settings > Trusted publisher
+4. **npm, after the first release.** For each package (`agentvetted` and the
+   four `agentvetted-<platform>` packages), open Settings > Trusted publisher
    on npmjs.com and add GitHub Actions: repository
    `abdulhaseeb-dharwa/agentcheck`, workflow `release.yml`, environment `npm`.
    Then delete the `NPM_TOKEN` secret and revoke the token.
@@ -50,5 +52,5 @@ platform packages (`bindings/node/npm/*/package.json` and
    packages without publishing.
 3. Tag and push: `git tag v1.0.0 && git push origin v1.0.0`.
 4. Approve the `pypi` and `npm` deployments when GitHub asks.
-5. Check the result: `pip install agentcheck==1.0.0` and
-   `npm install agentcheck@1.0.0` in a clean folder.
+5. Check the result: `pip install agentvetted==1.0.0` and
+   `npm install agentvetted@1.0.0` in a clean folder.

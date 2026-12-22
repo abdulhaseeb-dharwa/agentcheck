@@ -1,6 +1,6 @@
 # Stability from 1.0
 
-From 1.0, agentcheck follows [SemVer](https://semver.org). This page says
+From 1.0, agentvetted follows [SemVer](https://semver.org). This page says
 what is covered, how the JSON report may change, and how long old things last.
 
 ## What SemVer covers
@@ -18,7 +18,7 @@ SARIF message wording, and the browser demo.
 
 ## The JSON report format
 
-Every JSON document agentcheck emits carries `format_version`, now `"1.0"`.
+Every JSON document agentvetted emits carries `format_version`, now `"1.0"`.
 The schema is [`schema/v1.json`](../schema/v1.json) (JSON Schema 2020-12). It
 covers the `card`, `request` and `claim` reports, every evidence record, and
 the policy verdict the Python and Node bindings return.
@@ -39,9 +39,9 @@ Consumers should:
 
 Codes are stable: a `reason`, `method` or finding `code` is never renamed or
 reused for another meaning within 1.x. The codes live in each crate's
-`reason.rs` (and `agentcheck-lint` for content flags). Tests keep the schema
-and the code in step: `agentcheck-core/tests/frozen.rs` pins every name, and
-`agentcheck/tests/schema.rs` and `agentcheck-policy/tests/schema.rs` validate
+`reason.rs` (and `agentvetted-lint` for content flags). Tests keep the schema
+and the code in step: `agentvetted-core/tests/frozen.rs` pins every name, and
+`agentvetted/tests/schema.rs` and `agentvetted-policy/tests/schema.rs` validate
 real reports and verdicts against the schema.
 
 ## Deprecation window

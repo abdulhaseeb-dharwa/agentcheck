@@ -49,12 +49,12 @@ export function triple(): string {
 
 function load(): Native {
   const require = createRequire(import.meta.url);
-  const local = fileURLToPath(new URL(`../agentcheck.${triple()}.node`, import.meta.url));
+  const local = fileURLToPath(new URL(`../agentvetted.${triple()}.node`, import.meta.url));
   if (existsSync(local)) return require(local);
   try {
-    return require(`agentcheck-${triple()}`);
+    return require(`agentvetted-${triple()}`);
   } catch (err) {
-    throw new Error(`agentcheck has no native binary for ${triple()}`, { cause: err });
+    throw new Error(`agentvetted has no native binary for ${triple()}`, { cause: err });
   }
 }
 

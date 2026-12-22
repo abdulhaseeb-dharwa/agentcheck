@@ -2,11 +2,11 @@
 
 use crate::request::{head, value_error};
 use crate::{claims, runtime};
-use agentcheck_core::EvidenceStatus;
-use agentcheck_inspect::claim::ClaimChecker;
-use agentcheck_inspect::request::RequestVerifier;
-use agentcheck_policy::{Identity, Policy, Verdict};
-use agentcheck_sig::request::RequestKeys;
+use agentvetted_core::EvidenceStatus;
+use agentvetted_inspect::claim::ClaimChecker;
+use agentvetted_inspect::request::RequestVerifier;
+use agentvetted_policy::{Identity, Policy, Verdict};
+use agentvetted_sig::request::RequestKeys;
 use http::{Request, header::USER_AGENT};
 use pyo3::prelude::*;
 use std::collections::HashMap;
@@ -16,7 +16,7 @@ use time::OffsetDateTime;
 /// Verifies Web Bot Auth signatures, checks unsigned agents' `User-Agent`
 /// claims, and applies a policy. Keep one per app: it caches keys, range
 /// lists and DNS answers, and remembers nonces.
-#[pyclass(frozen, module = "agentcheck._native")]
+#[pyclass(frozen, module = "agentvetted._native")]
 pub struct Verifier {
     requests: RequestVerifier,
     policy: Policy,

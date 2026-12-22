@@ -3,8 +3,8 @@
 import { after, test } from "node:test";
 import assert from "node:assert/strict";
 import express from "express";
-import { SIGNED_AGENTS_ONLY, Signer, Verifier, agentFetch } from "agentcheck";
-import { agentcheck } from "agentcheck/express";
+import { SIGNED_AGENTS_ONLY, Signer, Verifier, agentFetch } from "agentvetted";
+import { agentvetted } from "agentvetted/express";
 import { serve } from "./serve.js";
 
 const SIGNER = Signer.fromSeed(new Uint8Array(32).fill(6), "https://agent.example/keys");
@@ -12,7 +12,7 @@ const SIGNER = Signer.fromSeed(new Uint8Array(32).fill(6), "https://agent.exampl
 const { url, server } = await serve((authority) => {
   const app = express();
   const options = { keys: SIGNER.keyDirectory(), authority };
-  app.use(agentcheck(new Verifier(SIGNED_AGENTS_ONLY, options)));
+  app.use(agentvetted(new Verifier(SIGNED_AGENTS_ONLY, options)));
   app.get("/rooms", (req, res) => {
     res.json({ decision: req.verdict?.decision, keyid: req.verdict?.keyid });
   });

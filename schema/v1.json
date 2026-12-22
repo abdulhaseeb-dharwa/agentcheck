@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://raw.githubusercontent.com/abdulhaseeb-dharwa/agentcheck/main/schema/v1.json",
-  "title": "agentcheck report format 1.x",
-  "description": "Every JSON document agentcheck emits with a format_version of 1.x, and the policy verdict. See docs/evidence-schema.md for the stability rules.",
+  "title": "agentvetted report format 1.x",
+  "description": "Every JSON document agentvetted emits with a format_version of 1.x, and the policy verdict. See docs/evidence-schema.md for the stability rules.",
   "oneOf": [
     { "$ref": "#/$defs/card_report" },
     { "$ref": "#/$defs/request_report" },
@@ -20,7 +20,7 @@
       "required": ["name", "version"],
       "additionalProperties": false,
       "properties": {
-        "name": { "const": "agentcheck" },
+        "name": { "const": "agentvetted" },
         "version": { "type": "string" }
       }
     },
@@ -119,7 +119,7 @@
       ]
     },
     "card_report": {
-      "description": "agentcheck card --json",
+      "description": "agentvetted card --json",
       "type": "object",
       "required": [
         "format_version", "tool", "subject", "source", "outcome", "schema_version",
@@ -143,7 +143,7 @@
       }
     },
     "request_report": {
-      "description": "agentcheck request --json",
+      "description": "agentvetted request --json",
       "type": "object",
       "required": [
         "format_version", "tool", "subject", "outcome", "authority", "keys", "rating", "evidence"
@@ -161,7 +161,7 @@
       }
     },
     "claim_report": {
-      "description": "agentcheck claim --json",
+      "description": "agentvetted claim --json",
       "type": "object",
       "required": ["format_version", "tool", "subject", "peer", "outcome", "rating", "evidence"],
       "additionalProperties": false,
@@ -177,7 +177,7 @@
       }
     },
     "verdict": {
-      "description": "A policy verdict: agentcheck-policy's Verdict, and the JSON the Python and Node bindings return",
+      "description": "A policy verdict: agentvetted-policy's Verdict, and the JSON the Python and Node bindings return",
       "type": "object",
       "required": ["decision", "reason", "evidence"],
       "additionalProperties": false,

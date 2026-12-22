@@ -1,4 +1,4 @@
-// Builds the native core and copies it to agentcheck.<platform>.node, where
+// Builds the native core and copies it to agentvetted.<platform>.node, where
 // the package loads it. `node scripts/build-native.mjs [rust-target] [triple]`
 // cross-builds (for example `x86_64-apple-darwin darwin-x64`).
 
@@ -17,9 +17,9 @@ const args = ["build", "--release", "--locked"];
 if (target) args.push("--target", target);
 execFileSync("cargo", args, { cwd: root, stdio: "inherit" });
 
-const file = platform === "win32" ? "agentcheck_node.dll"
-  : platform === "darwin" ? "libagentcheck_node.dylib" : "libagentcheck_node.so";
+const file = platform === "win32" ? "agentvetted_node.dll"
+  : platform === "darwin" ? "libagentvetted_node.dylib" : "libagentvetted_node.so";
 const built = join(root, "target", target ?? "", "release", file);
-const out = join(root, `agentcheck.${triple ?? host}.node`);
+const out = join(root, `agentvetted.${triple ?? host}.node`);
 copyFileSync(built, out);
 console.log(`built ${out}`);

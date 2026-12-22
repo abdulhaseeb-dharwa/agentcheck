@@ -1,7 +1,7 @@
 //! The signed demo agent gets in; unsigned and replayed requests do not.
 #![allow(clippy::unwrap_used)]
 
-use agentcheck_example_axum::{app, demo_client, demo_signer};
+use agentvetted_example_axum::{app, demo_client, demo_signer};
 use http::StatusCode;
 
 /// Start the example on a free port and return its `/rooms` URL.
@@ -36,7 +36,7 @@ async fn unsigned_request_is_refused() {
 async fn replayed_signature_is_refused() {
     let url = serve().await;
     let mut head = http::Request::get(&url).body(()).unwrap();
-    agentcheck_client::sign(&mut head, &demo_signer().unwrap()).unwrap();
+    agentvetted_client::sign(&mut head, &demo_signer().unwrap()).unwrap();
     let client = reqwest::Client::new();
     let send = || client.get(&url).headers(head.headers().clone()).send();
     assert_eq!(send().await.unwrap().status(), StatusCode::OK);
@@ -49,7 +49,7 @@ async fn signature_for_another_path_is_refused() {
     let mut head = http::Request::get(url.replace("/rooms", "/other"))
         .body(())
         .unwrap();
-    agentcheck_client::sign(&mut head, &demo_signer().unwrap()).unwrap();
+    agentvetted_client::sign(&mut head, &demo_signer().unwrap()).unwrap();
     let res = reqwest::Client::new()
         .get(&url)
         .headers(head.headers().clone())

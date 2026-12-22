@@ -1,6 +1,6 @@
 [package]
-name = "agentcheck-node"
-description = "Node bindings for agentcheck: sign and check agents in fetch, verify them in Express and Hono"
+name = "agentvetted-node"
+description = "Node bindings for agentvetted: sign and check agents in fetch, verify them in Express and Hono"
 version = "1.0.0"
 edition = "2024"
 rust-version = "1.95"
@@ -8,7 +8,7 @@ license = "MIT OR Apache-2.0"
 repository = "https://github.com/abdulhaseeb-dharwa/agentcheck"
 publish = false
 
-# Built by napi-rs into `agentcheck.<platform>.node`, in its own workspace so
+# Built by napi-rs into `agentvetted.<platform>.node`, in its own workspace so
 # `cargo test --workspace` at the root never needs Node.
 [workspace]
 
@@ -18,11 +18,11 @@ test = false
 doctest = false
 
 [dependencies]
-agentcheck-client = { path = "../../crates/agentcheck-client", default-features = false }
-agentcheck-core = { path = "../../crates/agentcheck-core" }
-agentcheck-inspect = { path = "../../crates/agentcheck-inspect" }
-agentcheck-policy = { path = "../../crates/agentcheck-policy" }
-agentcheck-sig = { path = "../../crates/agentcheck-sig" }
+agentvetted-client = { path = "../../crates/agentvetted-client", default-features = false }
+agentvetted-core = { path = "../../crates/agentvetted-core" }
+agentvetted-inspect = { path = "../../crates/agentvetted-inspect" }
+agentvetted-policy = { path = "../../crates/agentvetted-policy" }
+agentvetted-sig = { path = "../../crates/agentvetted-sig" }
 http = "1"
 napi = { version = "3", default-features = false, features = ["napi6", "tokio_rt"] }
 napi-derive = "3"

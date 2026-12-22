@@ -71,7 +71,7 @@ jobs:
       - name: Lay out the platform package
         shell: bash
         run: |
-          cp bindings/node/agentcheck.${{ matrix.triple }}.node bindings/node/npm/${{ matrix.triple }}/
+          cp bindings/node/agentvetted.${{ matrix.triple }}.node bindings/node/npm/${{ matrix.triple }}/
           (cd bindings/node/npm/${{ matrix.triple }} && npm pack --dry-run)
       - uses: actions/upload-artifact@v4
         with:
@@ -97,10 +97,10 @@ jobs:
         run: |
           (cd bindings/node && node scripts/build-native.mjs && npm ci --ignore-scripts && npm run build)
           (cd examples/hono && npm ci --ignore-scripts && npm run build)
-          cargo build -p agentcheck-example-axum --bins --locked
+          cargo build -p agentvetted-example-axum --bins --locked
       - name: A TypeScript agent's signed fetch is verified by axum and Hono
         run: |
-          ./target/debug/agentcheck-example-axum & (cd examples/hono && node dist/server.js &)
+          ./target/debug/agentvetted-example-axum & (cd examples/hono && node dist/server.js &)
           sleep 2
           node examples/hono/dist/call.js http://127.0.0.1:3000/rooms
           node examples/hono/dist/call.js http://127.0.0.1:8787/rooms

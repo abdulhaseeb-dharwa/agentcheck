@@ -1,0 +1,19 @@
+[package]
+name = "agentvetted-origin"
+description = "Per-agent card and endpoint origin checks for agentvetted"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+agentvetted-core.workspace = true
+psl = "2"
+thiserror.workspace = true
+time.workspace = true
+url.workspace = true
+
+[lints]
+workspace = true

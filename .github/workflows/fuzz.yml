@@ -23,7 +23,7 @@ jobs:
         with:
           tool: cargo-fuzz
       - name: Seed corpus from fixtures
-        run: mkdir -p fuzz/corpus/card_check && cp crates/agentcheck-card/tests/fixtures/*.json fuzz/corpus/card_check/
+        run: mkdir -p fuzz/corpus/card_check && cp crates/agentvetted-card/tests/fixtures/*.json fuzz/corpus/card_check/
       - run: cargo fuzz run card_check --target x86_64-unknown-linux-gnu -- -max_total_time=${{ inputs.seconds }} -max_len=65536
       - if: failure()
         uses: actions/upload-artifact@v4

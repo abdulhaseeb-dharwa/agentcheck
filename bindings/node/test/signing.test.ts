@@ -1,9 +1,9 @@
-// Key files from `agentcheck keygen`, and agentFetch signing by default.
+// Key files from `agentvetted keygen`, and agentFetch signing by default.
 // The same cases as the Python bindings' test_signing_kit.py.
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { Blocked, CardChecker, Signer, agentFetch } from "agentcheck";
+import { Blocked, CardChecker, Signer, agentFetch } from "agentvetted";
 
 const AGENT = "https://agent.example";
 const SEED = new Uint8Array(32).fill(7);

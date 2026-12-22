@@ -17,7 +17,7 @@ jobs:
       matrix:
         os: [ubuntu-latest, windows-latest]
     env:
-      FIXTURES: crates/agentcheck-card/tests/fixtures
+      FIXTURES: crates/agentvetted-card/tests/fixtures
     steps:
       - uses: actions/checkout@v4
       - name: A valid card passes

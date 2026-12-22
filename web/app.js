@@ -1,6 +1,6 @@
 // The demo page: fetches a card through the browser and checks it with the
-// agentcheck WASM build. All card text is shown with textContent, never as HTML.
-import init, { checkCard, version } from "./pkg/agentcheck_wasm.js";
+// agentvetted WASM build. All card text is shown with textContent, never as HTML.
+import init, { checkCard, version } from "./pkg/agentvetted_wasm.js";
 
 const $ = (id) => document.getElementById(id);
 const MAX_BYTES = 256 * 1024;
@@ -72,5 +72,5 @@ async function check(event) {
 
 await init();
 $("go").disabled = false;
-$("go").textContent = `Check (agentcheck ${version()})`;
+$("go").textContent = `Check (agentvetted ${version()})`;
 $("form").addEventListener("submit", check);

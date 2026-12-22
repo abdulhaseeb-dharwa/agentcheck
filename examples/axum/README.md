@@ -1,11 +1,11 @@
 # axum example
 
 A server whose `GET /rooms` only lets signed agents in, and a demo agent
-that calls it with `agentcheck-client`.
+that calls it with `agentvetted-client`.
 
 ```sh
-cargo run -p agentcheck-example-axum            # server on 127.0.0.1:3000
-cargo run -p agentcheck-example-axum --bin call # signed call: 200 and the verdict
+cargo run -p agentvetted-example-axum            # server on 127.0.0.1:3000
+cargo run -p agentvetted-example-axum --bin call # signed call: 200 and the verdict
 curl -i http://127.0.0.1:3000/rooms             # unsigned: 403
 ```
 

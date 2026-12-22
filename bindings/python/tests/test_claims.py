@@ -3,8 +3,8 @@
 from fastapi import Depends, FastAPI
 from fastapi.testclient import TestClient
 
-from agentcheck import Signer, Verdict, Verifier
-from agentcheck.fastapi import AgentVerifier
+from agentvetted import Signer, Verdict, Verifier
+from agentvetted.fastapi import AgentVerifier
 
 GOOGLE = '{"prefixes": [{"ipv4Prefix": "192.0.2.0/24"}]}'
 GOOGLEBOT = "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)"

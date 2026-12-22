@@ -2,7 +2,7 @@
 
 import pytest
 
-from agentcheck import CardChecker, Signer, Verifier
+from agentvetted import CardChecker, Signer, Verifier
 
 AGENT = "https://agent.example/keys"
 URL = "https://shop.example/rooms"

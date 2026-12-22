@@ -3,7 +3,7 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { CardChecker, Signer, Verifier } from "agentcheck";
+import { CardChecker, Signer, Verifier } from "agentvetted";
 
 const AGENT = "https://agent.example/keys";
 const URL = "https://shop.example/rooms";

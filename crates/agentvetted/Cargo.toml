@@ -1,0 +1,41 @@
+[package]
+name = "agentvetted"
+description = "Inspect an AI agent's A2A Agent Card and report typed evidence"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "agentvetted"
+path = "src/main.rs"
+
+[dependencies]
+agentvetted-card.workspace = true
+agentvetted-claim.workspace = true
+agentvetted-client.workspace = true
+agentvetted-core.workspace = true
+agentvetted-fetch.workspace = true
+agentvetted-origin.workspace = true
+agentvetted-sig.workspace = true
+agentvetted-inspect.workspace = true
+anstream = "1"
+anstyle = "1"
+http.workspace = true
+clap = { version = "4.5", features = ["derive"] }
+serde.workspace = true
+serde_json.workspace = true
+time.workspace = true
+tokio = { workspace = true, features = ["rt"] }
+url.workspace = true
+
+[dev-dependencies]
+base64.workspace = true
+jsonschema.workspace = true
+ed25519-dalek.workspace = true
+web-bot-auth.workspace = true
+
+[lints]
+workspace = true

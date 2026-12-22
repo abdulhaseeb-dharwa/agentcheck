@@ -1,7 +1,7 @@
 {
-  "name": "agentcheck-darwin-arm64",
+  "name": "agentvetted-darwin-arm64",
   "version": "1.0.0",
-  "description": "The agentcheck native core for darwin-arm64",
+  "description": "The agentvetted native core for darwin-arm64",
   "license": "MIT OR Apache-2.0",
   "repository": "github:abdulhaseeb-dharwa/agentcheck",
   "private": true,
@@ -11,8 +11,8 @@
   "cpu": [
     "arm64"
   ],
-  "main": "agentcheck.darwin-arm64.node",
+  "main": "agentvetted.darwin-arm64.node",
   "files": [
-    "agentcheck.darwin-arm64.node"
+    "agentvetted.darwin-arm64.node"
   ]
 }
