@@ -103,14 +103,18 @@ agentcheck-wasm (browser) ──► agentcheck-card, agentcheck-lint, agentcheck
 - Keep the surface small: `lib.rs` re-exports what callers need; modules stay
   private. **[convention]**
 - Enums callers match on, that may grow, are `#[non_exhaustive]`
-  (`EvidenceType`, `EvidenceStatus`, `FetchError` today). **[convention]**
+  (`EvidenceType`, `EvidenceStatus`, `Rating`, `FetchError` today).
+  `Outcome`, `Severity` and `Decision` are closed sets: they never grow in 1.x. **[convention]**
 - Config types keep risky fields private, with builder methods. Escape hatches
   for tests (`danger_allow_loopback`) exist only behind the `test-util` feature. **[convention]**
 - Public functions that return a value carry `#[must_use]`. **[CI]** (clippy pedantic)
-- Before 1.0, a breaking change bumps the minor version and is listed in
-  `CHANGELOG.md`. From 1.0, semver applies to every library crate. **[convention]**
-- The JSON report has its own `format_version`. Adding a field is fine; renaming
-  or removing one bumps it. **[convention]**
+- From 1.0, SemVer applies to every library crate, the CLI, the Python and
+  Node packages and the JSON report; see `docs/stability.md`. A removal is
+  deprecated first and waits for the next major release. **[convention]**
+- The JSON report's `format_version` is `MAJOR.MINOR`. Adding a field or a
+  name bumps the minor version; renaming or removing one bumps the major
+  version and starts a new schema file. `schema/v1.json` describes exactly
+  what the code emits. **[CI]** (`frozen.rs` and the `schema.rs` tests)
 
 ## 5. Security defaults
 
@@ -140,9 +144,11 @@ agentcheck-wasm (browser) ──► agentcheck-card, agentcheck-lint, agentcheck
 - `unsafe` is forbidden in every crate. The Python and Node bindings only
   deny it, because PyO3's and napi-rs's macros expand to unsafe code; they
   write none. **[CI]**
-- Nothing is published to npm or PyPI before v1.0.0. Until then the npm
-  package is `private` and lists no platform packages, so an install never
-  pulls a package someone else could register under those names. **[convention]**
+- Packages are published only by the release workflow, from a version tag,
+  after a person approves the `release` environment. The repository's npm
+  package lists no platform packages: the workflow adds them at publish time,
+  after every platform package is published, so no install from a checkout
+  can pull a name someone else registered. **[convention]**
 - Parsing rejects duplicate JSON keys, so two readers can't see different cards. **[convention]**
 - Security issues go through `SECURITY.md`, not public issues.
 
@@ -188,7 +194,8 @@ agentcheck-wasm (browser) ──► agentcheck-card, agentcheck-lint, agentcheck
 - Licenses must be on the allow list, sources must be crates.io, and known
   advisories fail CI. **[CI]** (`cargo deny`, `cargo audit`)
 - Shared versions go in `[workspace.dependencies]`. **[convention]**
-- The MSRV (1.95) moves only when a dependency forces it, noted in the CHANGELOG. **[CI]** (MSRV job)
+- The MSRV (1.95) moves only when a dependency forces it, at most to latest
+  stable minus 2, in a minor release, noted in the CHANGELOG. **[CI]** (MSRV job)
 
 ## 10. Commits and history
 
