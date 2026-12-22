@@ -5,10 +5,14 @@ build-backend = "maturin"
 [project]
 name = "agentcheck"
 description = "Verify Web Bot Auth signed agents in FastAPI, and sign and check agents in httpx"
+readme = "README.md"
 requires-python = ">=3.9"
 license = "MIT OR Apache-2.0"
 classifiers = ["Programming Language :: Rust", "Programming Language :: Python :: 3"]
 dynamic = ["version"]
+
+[project.urls]
+Repository = "https://github.com/abdulhaseeb-dharwa/agentcheck"
 
 [project.optional-dependencies]
 fastapi = ["fastapi>=0.100"]

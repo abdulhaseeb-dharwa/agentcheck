@@ -1,0 +1,183 @@
+name: Release
+
+# Publishes the Python wheels to PyPI and the npm packages, from a version
+# tag (v1.2.3) only. Both publish jobs run in a GitHub environment (`pypi`,
+# `npm`); add a required reviewer to each so nothing goes out without a
+# person's approval. Running it by hand builds everything and publishes
+# nothing: use that as a dry run before tagging.
+
+on:
+  push:
+    tags: ["v[0-9]+.[0-9]+.[0-9]+"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  version:
+    name: Every package matches the tag
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: ./scripts/check-release-version.sh "$GITHUB_REF_NAME"
+
+  wheels:
+    name: Wheel (${{ matrix.name }})
+    needs: version
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        include:
+          - { name: linux-x86_64, os: ubuntu-latest, target: x86_64 }
+          - { name: macos-arm64, os: macos-latest, target: aarch64 }
+          - { name: macos-x86_64, os: macos-latest, target: x86_64, cross: true }
+          - { name: windows-x64, os: windows-latest, target: x64 }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: PyO3/maturin-action@v1
+        with:
+          command: build
+          target: ${{ matrix.target }}
+          args: --release --locked --out dist --manifest-path bindings/python/Cargo.toml
+          manylinux: 2_28
+      - name: Install the wheel and test it
+        if: ${{ !matrix.cross }}
+        shell: bash
+        run: |
+          pip install dist/*.whl fastapi httpx pytest
+          pytest bindings/python/tests
+          cd examples/fastapi && pytest
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wheel-${{ matrix.name }}
+          path: dist/*.whl
+          if-no-files-found: error
+
+  sdist:
+    name: Source distribution
+    needs: version
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: PyO3/maturin-action@v1
+        with:
+          command: sdist
+          args: --out dist --manifest-path bindings/python/Cargo.toml
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wheel-sdist
+          path: dist/*.tar.gz
+          if-no-files-found: error
+
+  binaries:
+    name: Node binary (${{ matrix.triple }})
+    needs: version
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        include:
+          - { os: ubuntu-latest, triple: linux-x64-gnu, target: x86_64-unknown-linux-gnu }
+          - { os: macos-latest, triple: darwin-arm64, target: aarch64-apple-darwin }
+          - { os: macos-latest, triple: darwin-x64, target: x86_64-apple-darwin, cross: true }
+          - { os: windows-latest, triple: win32-x64-msvc, target: x86_64-pc-windows-msvc }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build the native core
+        working-directory: bindings/node
+        run: node scripts/build-native.mjs ${{ matrix.target }} ${{ matrix.triple }}
+      - name: Test the package
+        if: ${{ !matrix.cross }}
+        working-directory: bindings/node
+        run: npm ci --ignore-scripts && npm test
+      - uses: actions/upload-artifact@v4
+        with:
+          name: node-${{ matrix.triple }}
+          path: bindings/node/*.${{ matrix.triple }}.node
+          if-no-files-found: error
+
+  pypi:
+    name: Publish to PyPI
+    if: github.event_name == 'push'
+    needs: [wheels, sdist]
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: wheel-*
+          path: dist
+          merge-multiple: true
+      - uses: pypa/gh-action-pypi-publish@release/v1
+
+  npm:
+    name: Publish to npm
+    if: github.event_name == 'push'
+    needs: binaries
+    runs-on: ubuntu-latest
+    environment: npm
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          registry-url: https://registry.npmjs.org
+      - name: Use an npm that supports trusted publishing
+        run: npm install -g npm@^11.5.1
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: node-*
+          path: artifacts
+          merge-multiple: true
+      - name: Build the TypeScript
+        working-directory: bindings/node
+        run: npm ci --ignore-scripts && npm run build
+      - name: Publish the platform packages, then the main package
+        working-directory: bindings/node
+        env:
+          # Only for the first release, before trusted publishing is set up
+          # on npm; leave the secret unset afterwards.
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: node scripts/publish.mjs ../../artifacts
+
+  npm-dry-run:
+    name: npm dry run
+    if: github.event_name == 'workflow_dispatch'
+    needs: binaries
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: node-*
+          path: artifacts
+          merge-multiple: true
+      - name: Pack every package without publishing
+        working-directory: bindings/node
+        run: |
+          npm ci --ignore-scripts && npm run build
+          node scripts/publish.mjs ../../artifacts --dry-run
