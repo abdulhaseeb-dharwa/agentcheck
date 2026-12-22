@@ -3,9 +3,11 @@
 use crate::{EvidenceRecord, EvidenceStatus, EvidenceType};
 use serde::{Deserialize, Serialize};
 
-/// How far a request's claim about who sent it was checked.
+/// How far a request's claim about who sent it was checked. New ratings
+/// may be added in a minor release; treat one you don't know as `Unknown`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
+#[non_exhaustive]
 pub enum Rating {
     /// A Web Bot Auth signature verified.
     Verified,

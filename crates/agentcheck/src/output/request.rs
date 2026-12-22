@@ -39,6 +39,6 @@ fn rating(r: Rating) -> &'static str {
         Rating::Verified => "verified (signed)",
         Rating::ClaimedMatched => "claimed and matched",
         Rating::ClaimedWrong => "claimed but wrong",
-        Rating::Unknown => "unknown",
+        _ => "unknown",
     }
 }
