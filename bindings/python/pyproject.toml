@@ -12,7 +12,7 @@ classifiers = ["Programming Language :: Rust", "Programming Language :: Python :
 dynamic = ["version"]
 
 [project.urls]
-Repository = "https://github.com/abdulhaseeb-dharwa/agentcheck"
+Repository = "https://github.com/abdulhaseeb-dharwa/agentvetted"
 
 [project.optional-dependencies]
 fastapi = ["fastapi>=0.100"]

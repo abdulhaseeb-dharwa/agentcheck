@@ -7,6 +7,7 @@ rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
 publish.workspace = true
+readme.workspace = true
 
 [features]
 ## Test-only escape hatches (loopback + plain HTTP). Never enable in production builds.
