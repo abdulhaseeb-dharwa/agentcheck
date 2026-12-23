@@ -1,7 +1,7 @@
 # Hono example
 
 The same server as the axum example, in Hono on Node, with the
-`agentcheck` npm package (see `bindings/node`), and a TypeScript demo agent.
+`agentvetted` npm package (see `bindings/node`), and a TypeScript demo agent.
 
 ```sh
 (cd ../../bindings/node && npm ci --ignore-scripts && npm run build:native && npm run build)

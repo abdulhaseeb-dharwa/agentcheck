@@ -1,5 +1,5 @@
 // Verify Web Bot Auth signed agents, and sign and check them as an agent.
-// `agentcheck/express` and `agentcheck/hono` hold the server middleware;
+// `agentvetted/express` and `agentvetted/hono` hold the server middleware;
 // `agentFetch` is the client. All share the Rust core.
 
 import { native, type NativeSigner, type VerifierOptions } from "./native.js";
@@ -64,7 +64,7 @@ export class Signer {
     return new Signer(new native.Signer(seed, agent, validitySecs));
   }
 
-  /** A signer for the key file `agentcheck keygen` wrote (its text). */
+  /** A signer for the key file `agentvetted keygen` wrote (its text). */
   static fromJwk(jwk: string, agent: string, validitySecs?: number): Signer {
     return new Signer(native.Signer.fromJwk(jwk, agent, validitySecs));
   }

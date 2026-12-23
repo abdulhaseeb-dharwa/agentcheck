@@ -12,7 +12,7 @@ its endpoints sits outside the domains you give.
 | `domain` | empty | Domains the agent belongs to, separated by spaces or commas. Each covers its subdomains. Empty uses `provider.url`'s domain, and a host outside it only warns |
 | `strict` | `false` | Fail on warnings too |
 | `schema` | `auto` | `auto`, `1.0` or `0.3.0` |
-| `sarif` | `agentcheck.sarif` | Where to write the SARIF log; empty to skip |
+| `sarif` | `agentvetted.sarif` | Where to write the SARIF log; empty to skip |
 
 ## Outputs
 
@@ -44,7 +44,7 @@ jobs:
       - uses: github/codeql-action/upload-sarif@v3
         if: always()
         with:
-          sarif_file: agentcheck.sarif
+          sarif_file: agentvetted.sarif
 ```
 
 ## Notes
@@ -56,5 +56,3 @@ jobs:
   a card checked by URL point at the URL, not a file.
 - Code scanning on private repositories needs GitHub Advanced Security. The
   check itself and its pass or fail work without it.
-- While this repository is private, only workflows in it can use the
-  action. Other repositories can use it once the repository is public.

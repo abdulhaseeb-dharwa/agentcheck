@@ -5,7 +5,7 @@ import { after, test } from "node:test";
 import assert from "node:assert/strict";
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
-import { agentFetch } from "agentcheck";
+import { agentFetch } from "agentvetted";
 import { DEMO_SIGNER, createApp } from "../app.js";
 
 const server = createServer();

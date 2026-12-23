@@ -5,7 +5,7 @@
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let url = std::env::args().nth(1);
     let url = url.as_deref().unwrap_or("http://127.0.0.1:3000/rooms");
-    let res = agentcheck_example_axum::demo_client()?
+    let res = agentvetted_example_axum::demo_client()?
         .get(url)
         .send()
         .await?;

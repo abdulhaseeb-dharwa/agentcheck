@@ -3,17 +3,17 @@
 An agent that signs its requests can be told apart from every other bot:
 the server checks the signature against a public key the agent publishes
 on its own site (Web Bot Auth, RFC 9421). This guide takes an agent from
-no key to a signed request that agentcheck verifies. It takes about five
+no key to a signed request that agentvetted verifies. It takes about five
 minutes once you have a site to publish on.
 
-You need the `agentcheck` CLI (`cargo install --path crates/agentcheck`
+You need the `agentvetted` CLI (`cargo install --path crates/agentvetted`
 from this repo) and an HTTPS site for the agent, called
 `https://agent.example` below.
 
 ## 1. Make a key
 
 ```sh
-agentcheck keygen
+agentvetted keygen
 ```
 
 This writes `agent-key.jwk`, the private key, and prints its key id. It
@@ -27,7 +27,7 @@ and treat it like a password. Use `--out <path>` to put it elsewhere.
 ## 2. Write the public key directory
 
 ```sh
-agentcheck publish --key agent-key.jwk --out public
+agentvetted publish --key agent-key.jwk --out public
 ```
 
 This writes `public/.well-known/http-message-signatures-directory`: a JSON
@@ -75,7 +75,7 @@ python -c "import functools, http.server as h; H = h.SimpleHTTPRequestHandler; H
 ## 4. Check it live
 
 ```sh
-agentcheck publish --key agent-key.jwk --check https://agent.example
+agentvetted publish --key agent-key.jwk --check https://agent.example
 ```
 
 This signs a request as the agent, fetches the live directory the way a
@@ -92,7 +92,7 @@ give is the agent's site; servers fetch the key from its origin.
 Rust, with `reqwest-middleware`:
 
 ```rust
-use agentcheck_client::{AgentKey, AgentMiddleware, Signer};
+use agentvetted_client::{AgentKey, AgentMiddleware, Signer};
 
 let key = AgentKey::from_jwk(&std::fs::read_to_string("agent-key.jwk")?)?;
 let signer = Signer::from_key(key, "https://agent.example".parse()?)?;
@@ -106,8 +106,8 @@ Python, with httpx:
 
 ```python
 import httpx
-from agentcheck import Signer
-from agentcheck.httpx import AgentAuth
+from agentvetted import Signer
+from agentvetted.httpx import AgentAuth
 
 signer = Signer.from_jwk(open("agent-key.jwk").read(), "https://agent.example")
 httpx.get("https://shop.example/rooms", auth=AgentAuth(signer))
@@ -117,7 +117,7 @@ Add a `CardChecker` (`.checking(...)` in Rust, the second argument in
 Python) to check the other agent's card first. To send unsigned requests,
 say so: `AgentMiddleware::unsigned()` or `AgentAuth.unsigned()`.
 
-A server running `agentcheck-tower` or `agentcheck.fastapi` with key
+A server running `agentvetted-tower` or `agentvetted.fastapi` with key
 fetching on (the default) now verifies your agent by its key and operator.
 
 ## Changing the key
@@ -130,4 +130,4 @@ new directory (they cache it for up to 10 minutes).
 
 The directory is a static file, so its response is not itself signed.
 Some verifiers, such as Cloudflare's signed-agent registration, also ask
-for a signature on the directory response; agentcheck does not need one.
+for a signature on the directory response; agentvetted does not need one.

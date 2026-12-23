@@ -1,7 +1,7 @@
 # Express example
 
 The same server as the axum and Hono examples, in Express, with the
-`agentcheck` npm package (see `bindings/node`).
+`agentvetted` npm package (see `bindings/node`).
 
 ```sh
 (cd ../../bindings/node && npm ci --ignore-scripts && npm run build:native && npm run build)

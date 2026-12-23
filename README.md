@@ -1,10 +1,12 @@
-# agentcheck
+# agentvetted
 
-agentcheck inspects an AI agent by its A2A Agent Card and returns typed
+agentvetted inspects an AI agent by its A2A Agent Card and returns typed
 evidence about it. It never says an agent is "trusted"; it reports what it
 could and could not verify.
 
-**Status: v0.8.0 (TypeScript).** Fetch a card safely, validate it
+**Status: v1.0.0 (stable).** The JSON report format is frozen and
+published as a [JSON Schema](schema/v1.json), and SemVer applies from here:
+see [stability](docs/stability.md). Fetch a card safely, validate it
 against a pinned A2A schema, hash it reproducibly, check that the card and
 each endpoint sit inside the claimed domains, flag risky content, verify
 signed cards (JWS) and verify Web Bot Auth signatures on HTTP requests. Since
@@ -13,7 +15,7 @@ policy allows into a server, and a client signs an agent's requests and
 checks the other agent's card before talking to it. Since 0.5, check cards
 in CI with the [GitHub Action](#github-action) (with SARIF for code
 scanning) and in a browser with the [demo page](#browser-demo). Since 0.6,
-`agentcheck keygen` and `agentcheck publish` give an agent a key and a
+`agentvetted keygen` and `agentvetted publish` give an agent a key and a
 published key directory, and the clients sign by default: see the
 [signing guide](docs/signing.md). Since 0.7, an unsigned request that names
 a known agent in `User-Agent` (Googlebot, ChatGPT-User, ClaudeBot and
@@ -24,13 +26,13 @@ and Express and Hono middleware (see [`bindings/node`](bindings/node)).
 
 ## Two ways to use it
 
-- **Servers** add `agentcheck-tower` (axum, any tower stack),
-  `agentcheck.fastapi.verify_agent` (Python) or the Express or Hono
-  middleware from `agentcheck/express` and `agentcheck/hono` (Node). Each request's signature is
+- **Servers** add `agentvetted-tower` (axum, any tower stack),
+  `agentvetted.fastapi.verify_agent` (Python) or the Express or Hono
+  middleware from `agentvetted/express` and `agentvetted/hono` (Node). Each request's signature is
   verified, a [policy](#policy) decides allow, deny or ask, denied agents get
   403, and the handler gets the verdict.
-- **Agents** call through `agentcheck-client` (a `reqwest-middleware`
-  layer), `agentcheck.httpx.AgentAuth` (Python) or `agentFetch` (Node). It checks the target's
+- **Agents** call through `agentvetted-client` (a `reqwest-middleware`
+  layer), `agentvetted.httpx.AgentAuth` (Python) or `agentFetch` (Node). It checks the target's
   card by policy, refuses targets the policy denies, and signs each request
   (unless built unsigned, on purpose).
 
@@ -75,19 +77,19 @@ reached over HTTPS (agents). See [`examples/policies`](examples/policies).
 ## Usage
 
 ```sh
-agentcheck card https://agent.example.com/.well-known/agent-card.json
-agentcheck card --file card.json --json
-agentcheck card --file card.json --strict --schema 0.3.0
-agentcheck card https://agent.acme.com/.well-known/agent-card.json --domain acme.com
-agentcheck card <url> --domain acme.com --challenge TOKEN:VALUE
-agentcheck card --file card.json --keys jwks.json
-agentcheck card --file card.json --sarif agentcheck.sarif
-agentcheck request --from request.http --authority shop.example
-agentcheck request --from request.http --peer 66.249.66.1
-agentcheck claim --user-agent "Mozilla/5.0 (compatible; Googlebot/2.1)" --ip 66.249.66.1
-agentcheck keygen --out agent-key.jwk
-agentcheck publish --key agent-key.jwk --out public
-agentcheck publish --key agent-key.jwk --check https://agent.example
+agentvetted card https://agent.example.com/.well-known/agent-card.json
+agentvetted card --file card.json --json
+agentvetted card --file card.json --strict --schema 0.3.0
+agentvetted card https://agent.acme.com/.well-known/agent-card.json --domain acme.com
+agentvetted card <url> --domain acme.com --challenge TOKEN:VALUE
+agentvetted card --file card.json --keys jwks.json
+agentvetted card --file card.json --sarif agentvetted.sarif
+agentvetted request --from request.http --authority shop.example
+agentvetted request --from request.http --peer 66.249.66.1
+agentvetted claim --user-agent "Mozilla/5.0 (compatible; Googlebot/2.1)" --ip 66.249.66.1
+agentvetted keygen --out agent-key.jwk
+agentvetted publish --key agent-key.jwk --out public
+agentvetted publish --key agent-key.jwk --check https://agent.example
 ```
 
 `--domain acme.com` covers `acme.com` and every name under it, by whole labels,
@@ -109,23 +111,23 @@ signatures reports `not_signed`, which is not a failure. `--no-key-fetch`
 keeps a run offline. When no key could be found, `key_unavailable` says why
 (for example a failed fetch or a key set with no usable keys).
 
-Request signatures: `agentcheck request` reads a captured request (request
+Request signatures: `agentvetted request` reads a captured request (request
 line, headers, blank line, body) and checks its Web Bot Auth signature
 (RFC 9421, `tag="web-bot-auth"`): `created`, `expires` (24 h at most without
 a warning), `@authority` against `--authority`, and the key, from `--keys` or
 the signer's `/.well-known/http-message-signatures-directory`.
 
-Claim check: `agentcheck claim` checks the agent a `User-Agent` names
+Claim check: `agentvetted claim` checks the agent a `User-Agent` names
 against its vendor's published range list, and by forward-confirmed reverse
 DNS where the vendor documents it. It prints the rating (`claimed and
 matched`, `claimed but wrong`, `unknown`) and exits 1 on a spoofed claim.
 `--ranges <file>` uses a saved list instead of fetching, and
-`--no-reverse-dns` skips DNS. `agentcheck request --peer <ip>` does the same
+`--no-reverse-dns` skips DNS. `agentvetted request --peer <ip>` does the same
 for an unsigned captured request.
 
-Signing kit: `agentcheck keygen` writes a new Ed25519 private key as a JWK
+Signing kit: `agentvetted keygen` writes a new Ed25519 private key as a JWK
 (never over an existing file, owner-only on Unix, never printed).
-`agentcheck publish --out <dir>` writes the public key directory at
+`agentvetted publish --out <dir>` writes the public key directory at
 `<dir>/.well-known/http-message-signatures-directory`, and `--check <url>`
 signs a request with the key and verifies it against the live directory the
 way a server would, failing unless it verifies. The
@@ -160,13 +162,13 @@ Details in [docs/github-action.md](docs/github-action.md).
 - uses: github/codeql-action/upload-sarif@v3
   if: always()
   with:
-    sarif_file: agentcheck.sarif
+    sarif_file: agentvetted.sarif
 ```
 
 ## Browser demo
 
 `web/` is a static page that checks any card in the browser with the
-`agentcheck-wasm` build of the card, origin and lint crates. The browser
+`agentvetted-wasm` build of the card, origin and lint crates. The browser
 fetches the card (or you paste it); card signatures are not checked there.
 Many sites don't allow other pages to read their cards (CORS), so pasting
 is the fallback.
@@ -180,21 +182,21 @@ python3 -m http.server -d web 8000     # then open http://localhost:8000
 
 | Crate | Job |
 |---|---|
-| `agentcheck-core` | Evidence, finding and decision types (AgentMesh v0.2 shape) |
-| `agentcheck-fetch` | HTTPS fetcher with SSRF defences, DNS TXT lookups |
-| `agentcheck-card` | A2A schema validation, normalized view, JCS SHA-256 |
-| `agentcheck-origin` | Per-host origin binding against claimed domains |
-| `agentcheck-lint` | Content flags: instruction-like text, confusables, outside URLs |
-| `agentcheck-sig` | Signed cards (JWS) and Web Bot Auth request signatures (RFC 9421) |
-| `agentcheck-claim` | Known agents, `User-Agent` matching, vendor range lists, reverse DNS name matching |
-| `agentcheck-inspect` | The checks that fetch: a card with all its evidence, a request with its signer's keys (cached), a `User-Agent` claim with vendor lists (cached, refreshed) |
-| `agentcheck-policy` | TOML policy: evidence in, allow, deny or ask out |
-| `agentcheck-tower` | Tower layer for servers: verify, check claims, rate, judge, 403 or pass the verdict on |
-| `agentcheck-client` | For agents: key files, sign requests (on by default), check the target's card, `reqwest-middleware` adapter |
-| `agentcheck-wasm` | Card, origin and lint checks for the browser (`checkCard`) |
-| `agentcheck` | The CLI |
-| `bindings/python` | The `agentcheck` Python package (FastAPI dependency, httpx auth), built with maturin |
-| `bindings/node` | The `agentcheck` npm package (signing `fetch`, Express and Hono middleware), built with napi-rs |
+| `agentvetted-core` | Evidence, finding and decision types (AgentMesh v0.2 shape) |
+| `agentvetted-fetch` | HTTPS fetcher with SSRF defences, DNS TXT lookups |
+| `agentvetted-card` | A2A schema validation, normalized view, JCS SHA-256 |
+| `agentvetted-origin` | Per-host origin binding against claimed domains |
+| `agentvetted-lint` | Content flags: instruction-like text, confusables, outside URLs |
+| `agentvetted-sig` | Signed cards (JWS) and Web Bot Auth request signatures (RFC 9421) |
+| `agentvetted-claim` | Known agents, `User-Agent` matching, vendor range lists, reverse DNS name matching |
+| `agentvetted-inspect` | The checks that fetch: a card with all its evidence, a request with its signer's keys (cached), a `User-Agent` claim with vendor lists (cached, refreshed) |
+| `agentvetted-policy` | TOML policy: evidence in, allow, deny or ask out |
+| `agentvetted-tower` | Tower layer for servers: verify, check claims, rate, judge, 403 or pass the verdict on |
+| `agentvetted-client` | For agents: key files, sign requests (on by default), check the target's card, `reqwest-middleware` adapter |
+| `agentvetted-wasm` | Card, origin and lint checks for the browser (`checkCard`) |
+| `agentvetted` | The CLI |
+| `bindings/python` | The `agentvetted` Python package (FastAPI dependency, httpx auth), built with maturin |
+| `bindings/node` | The `agentvetted` npm package (signing `fetch`, Express and Hono middleware), built with napi-rs |
 
 ## What the fetcher refuses
 
@@ -235,7 +237,7 @@ cargo test --workspace --all-features
 cargo clippy --workspace --all-targets --all-features -- -D warnings
 ./scripts/check-file-length.sh
 cargo +nightly fuzz run card_check   # needs cargo-fuzz
-AGENTCHECK_CORPUS=/path/to/cards cargo test -p agentcheck-card --test corpus
+AGENTVETTED_CORPUS=/path/to/cards cargo test -p agentvetted-card --test corpus
 ```
 
 The Python package is its own Cargo workspace, so the commands above never

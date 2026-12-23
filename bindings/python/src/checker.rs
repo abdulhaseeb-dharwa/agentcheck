@@ -2,13 +2,13 @@
 
 use crate::request::value_error;
 use crate::runtime;
-use agentcheck_policy::Policy;
+use agentvetted_policy::Policy;
 use pyo3::prelude::*;
 
 /// Fetches target cards and applies a policy, caching per origin.
-#[pyclass(frozen, module = "agentcheck._native")]
+#[pyclass(frozen, module = "agentvetted._native")]
 pub struct CardChecker {
-    inner: agentcheck_client::CardChecker,
+    inner: agentvetted_client::CardChecker,
 }
 
 #[pymethods]
@@ -18,7 +18,7 @@ impl CardChecker {
     #[pyo3(signature = (policy=None))]
     fn new(policy: Option<&str>) -> PyResult<Self> {
         let policy = policy.map(Policy::parse).transpose().map_err(value_error)?;
-        let inner = agentcheck_client::CardChecker::new(policy.unwrap_or_default());
+        let inner = agentvetted_client::CardChecker::new(policy.unwrap_or_default());
         Ok(Self { inner })
     }
 

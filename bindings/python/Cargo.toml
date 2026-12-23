@@ -1,29 +1,29 @@
 [package]
-name = "agentcheck-py"
-description = "Python bindings for agentcheck: verify signed agents in FastAPI, sign and check in httpx"
-version = "0.8.0"
+name = "agentvetted-py"
+description = "Python bindings for agentvetted: verify signed agents in FastAPI, sign and check in httpx"
+version = "1.0.0"
 edition = "2024"
 rust-version = "1.95"
 license = "MIT OR Apache-2.0"
 repository = "https://github.com/abdulhaseeb-dharwa/agentcheck"
 publish = false
 
-# Built by maturin into the `agentcheck._native` extension, in its own
+# Built by maturin into the `agentvetted._native` extension, in its own
 # workspace so `cargo test --workspace` at the root never needs Python.
 [workspace]
 
 [lib]
-name = "agentcheck_native"
+name = "agentvetted_native"
 crate-type = ["cdylib"]
 test = false
 doctest = false
 
 [dependencies]
-agentcheck-client = { path = "../../crates/agentcheck-client", default-features = false }
-agentcheck-core = { path = "../../crates/agentcheck-core" }
-agentcheck-inspect = { path = "../../crates/agentcheck-inspect" }
-agentcheck-policy = { path = "../../crates/agentcheck-policy" }
-agentcheck-sig = { path = "../../crates/agentcheck-sig" }
+agentvetted-client = { path = "../../crates/agentvetted-client", default-features = false }
+agentvetted-core = { path = "../../crates/agentvetted-core" }
+agentvetted-inspect = { path = "../../crates/agentvetted-inspect" }
+agentvetted-policy = { path = "../../crates/agentvetted-policy" }
+agentvetted-sig = { path = "../../crates/agentvetted-sig" }
 http = "1"
 pyo3 = { version = "0.30", features = ["abi3-py39", "generate-import-lib"] }
 serde_json = "1"

@@ -1,0 +1,19 @@
+[package]
+name = "agentvetted-core"
+description = "Evidence, error and policy decision types shared by the agentvetted crates"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+serde.workspace = true
+time.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true
+
+[lints]
+workspace = true

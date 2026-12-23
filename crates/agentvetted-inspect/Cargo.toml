@@ -1,0 +1,31 @@
+[package]
+name = "agentvetted-inspect"
+description = "Fetch-and-check pipelines for agentvetted: card evidence and signed request verification"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+agentvetted-card.workspace = true
+agentvetted-claim.workspace = true
+agentvetted-core.workspace = true
+agentvetted-fetch.workspace = true
+agentvetted-lint.workspace = true
+agentvetted-origin.workspace = true
+agentvetted-sig.workspace = true
+http.workspace = true
+serde_json.workspace = true
+time.workspace = true
+url.workspace = true
+
+[dev-dependencies]
+base64.workspace = true
+ed25519-dalek.workspace = true
+tokio = { workspace = true, features = ["rt", "macros"] }
+web-bot-auth.workspace = true
+
+[lints]
+workspace = true

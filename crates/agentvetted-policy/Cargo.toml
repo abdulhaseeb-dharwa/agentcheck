@@ -1,0 +1,23 @@
+[package]
+name = "agentvetted-policy"
+description = "TOML policy that turns agentvetted evidence into allow, deny or ask"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+agentvetted-core.workspace = true
+agentvetted-origin.workspace = true
+serde.workspace = true
+thiserror.workspace = true
+toml = { version = "1", default-features = false, features = ["std", "parse", "serde"] }
+
+[dev-dependencies]
+jsonschema.workspace = true
+serde_json.workspace = true
+
+[lints]
+workspace = true

@@ -4,8 +4,8 @@
 import { readFileSync } from "node:fs";
 import { Hono } from "hono";
 import { getConnInfo } from "@hono/node-server/conninfo";
-import { Signer, Verifier } from "agentcheck";
-import { agentcheck, type AgentEnv } from "agentcheck/hono";
+import { Signer, Verifier } from "agentvetted";
+import { agentvetted, type AgentEnv } from "agentvetted/hono";
 
 const POLICY = readFileSync(new URL("../policy.toml", import.meta.url), "utf8");
 
@@ -21,7 +21,7 @@ export const DEMO_SIGNER = Signer.fromSeed(
 export function createApp(authority: string): Hono<AgentEnv> {
   const verifier = new Verifier(POLICY, { keys: DEMO_SIGNER.keyDirectory(), authority });
   const app = new Hono<AgentEnv>();
-  app.use(agentcheck(verifier, { peer: (c) => getConnInfo(c).remote.address }));
+  app.use(agentvetted(verifier, { peer: (c) => getConnInfo(c).remote.address }));
   app.get("/rooms", (c) => c.json(c.get("verdict")));
   return app;
 }

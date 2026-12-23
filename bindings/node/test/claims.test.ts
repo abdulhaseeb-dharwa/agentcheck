@@ -3,7 +3,7 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { Signer, Verifier } from "agentcheck";
+import { Signer, Verifier } from "agentvetted";
 
 const GOOGLE = '{"prefixes": [{"ipv4Prefix": "192.0.2.0/24"}]}';
 const GOOGLEBOT = "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)";

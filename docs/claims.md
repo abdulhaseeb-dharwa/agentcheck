@@ -49,11 +49,11 @@ not used for staleness, since some vendors rarely regenerate their lists.
 ## Servers
 
 ```rust
-use agentcheck_tower::{AgentCheckLayer, ClaimChecker, Policy, RequestVerifier};
+use agentvetted_tower::{AgentVettedLayer, ClaimChecker, Policy, RequestVerifier};
 use axum::extract::ConnectInfo;
 use std::net::SocketAddr;
 
-let layer = AgentCheckLayer::new(RequestVerifier::new(), policy)
+let layer = AgentVettedLayer::new(RequestVerifier::new(), policy)
     .with_claims(ClaimChecker::new(), |ext, _| {
         ext.get::<ConnectInfo<SocketAddr>>().map(|c| c.0.ip())
     });
@@ -61,7 +61,7 @@ let layer = AgentCheckLayer::new(RequestVerifier::new(), policy)
 ```
 
 ```python
-from agentcheck.fastapi import AgentVerifier
+from agentvetted.fastapi import AgentVerifier
 
 check = AgentVerifier(policy, claims=True)  # peer = request.client.host
 ```

@@ -1,11 +1,11 @@
 // Hono middleware that only lets agents the policy allows through.
 //
 //     import { Hono } from "hono";
-//     import { Verifier, SIGNED_AGENTS_ONLY } from "agentcheck";
-//     import { agentcheck, type AgentEnv } from "agentcheck/hono";
+//     import { Verifier, SIGNED_AGENTS_ONLY } from "agentvetted";
+//     import { agentvetted, type AgentEnv } from "agentvetted/hono";
 //
 //     const app = new Hono<AgentEnv>();
-//     app.use(agentcheck(new Verifier(SIGNED_AGENTS_ONLY)));
+//     app.use(agentvetted(new Verifier(SIGNED_AGENTS_ONLY)));
 //     app.get("/rooms", (c) => c.json({ agent: c.get("verdict").keyid }));
 
 import type { Context, MiddlewareHandler } from "hono";
@@ -31,7 +31,7 @@ export interface HonoOptions {
  * names in `User-Agent`), answers 403 when the policy denies, and sets the
  * `Verdict` as `c.get("verdict")` otherwise.
  */
-export function agentcheck(
+export function agentvetted(
   verifier: Verifier,
   options: HonoOptions = {},
 ): MiddlewareHandler<AgentEnv> {

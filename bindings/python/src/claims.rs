@@ -1,7 +1,7 @@
 //! The claim check as the Python `Verifier` sets it up.
 
 use crate::request::value_error;
-use agentcheck_inspect::claim::ClaimChecker;
+use agentvetted_inspect::claim::ClaimChecker;
 use pyo3::PyResult;
 use std::collections::HashMap;
 use time::OffsetDateTime;

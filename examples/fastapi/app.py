@@ -7,8 +7,8 @@ from pathlib import Path
 
 from fastapi import Depends, FastAPI
 
-from agentcheck import Signer, Verdict
-from agentcheck.fastapi import AgentVerifier
+from agentvetted import Signer, Verdict
+from agentvetted.fastapi import AgentVerifier
 
 POLICY = (Path(__file__).parent / "policy.toml").read_text()
 

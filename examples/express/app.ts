@@ -4,8 +4,8 @@
 
 import { readFileSync } from "node:fs";
 import express, { type Express } from "express";
-import { Signer, Verifier } from "agentcheck";
-import { agentcheck } from "agentcheck/express";
+import { Signer, Verifier } from "agentvetted";
+import { agentvetted } from "agentvetted/express";
 
 const POLICY = readFileSync(new URL("../policy.toml", import.meta.url), "utf8");
 
@@ -19,7 +19,7 @@ export const DEMO_SIGNER = Signer.fromSeed(
 export function createApp(authority: string): Express {
   const verifier = new Verifier(POLICY, { keys: DEMO_SIGNER.keyDirectory(), authority });
   const app = express();
-  app.use(agentcheck(verifier));
+  app.use(agentvetted(verifier));
   app.get("/rooms", (req, res) => {
     res.json(req.verdict);
   });

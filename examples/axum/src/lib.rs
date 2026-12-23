@@ -11,9 +11,9 @@
 //! `into_make_service_with_connect_info::<SocketAddr>()` so the layer can
 //! see each peer's address.
 
-use agentcheck_client::{AgentMiddleware, Signer};
-use agentcheck_sig::request::RequestKeys;
-use agentcheck_tower::{AgentCheckLayer, ClaimChecker, Policy, RequestVerifier, Verdict};
+use agentvetted_client::{AgentMiddleware, Signer};
+use agentvetted_sig::request::RequestKeys;
+use agentvetted_tower::{AgentVettedLayer, ClaimChecker, Policy, RequestVerifier, Verdict};
 use axum::extract::ConnectInfo;
 use axum::routing::get;
 use axum::{Extension, Json, Router};
@@ -37,7 +37,7 @@ pub fn demo_signer() -> Result<Signer, Box<dyn Error>> {
     Ok(Signer::new(DEMO_SEED, agent.parse()?)?)
 }
 
-/// The server: `GET /rooms` behind the agentcheck layer, answering with the
+/// The server: `GET /rooms` behind the agentvetted layer, answering with the
 /// verdict the layer reached. `authority` is the host and port agents call.
 ///
 /// # Errors
@@ -50,7 +50,7 @@ pub fn app(authority: &str) -> Result<Router, Box<dyn Error>> {
         .with_keys(keys)
         .expect_authority(authority);
     let policy = Policy::parse(POLICY)?;
-    let layer = AgentCheckLayer::new(verifier, policy)
+    let layer = AgentVettedLayer::new(verifier, policy)
         .with_claims(ClaimChecker::new(), |ext, _| {
             ext.get::<ConnectInfo<SocketAddr>>().map(|c| c.0.ip())
         });

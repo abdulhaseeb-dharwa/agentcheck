@@ -1,5 +1,5 @@
-//! The `agentcheck._native` Python extension. The Python package in
-//! `python/agentcheck` wraps it for `FastAPI` and `httpx`.
+//! The `agentvetted._native` Python extension. The Python package in
+//! `python/agentvetted` wraps it for `FastAPI` and `httpx`.
 
 mod checker;
 mod claims;

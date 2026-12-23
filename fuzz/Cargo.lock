@@ -3,10 +3,10 @@
 version = 4
 
 [[package]]
-name = "agentcheck-card"
-version = "0.7.0"
+name = "agentvetted-card"
+version = "1.0.0"
 dependencies = [
- "agentcheck-core",
+ "agentvetted-core",
  "jsonschema",
  "serde",
  "serde_json",
@@ -16,18 +16,18 @@ dependencies = [
 ]
 
 [[package]]
-name = "agentcheck-core"
-version = "0.7.0"
+name = "agentvetted-core"
+version = "1.0.0"
 dependencies = [
  "serde",
  "time",
 ]
 
 [[package]]
-name = "agentcheck-fuzz"
+name = "agentvetted-fuzz"
 version = "0.0.0"
 dependencies = [
- "agentcheck-card",
+ "agentvetted-card",
  "libfuzzer-sys",
 ]
 

@@ -1,5 +1,36 @@
 # Changelog
 
+## [1.0.0] - unreleased
+
+Stable: a contract others can build on, under a new name.
+
+### Changed
+- The project is now **agentvetted**. Crates are `agentvetted` and
+  `agentvetted-*`, the CLI is `agentvetted`, the Python package and import
+  are `agentvetted`, and the npm packages are `agentvetted` and
+  `agentvetted-<platform>`. Nothing else changed. The name `agentcheck`
+  is taken on PyPI by another project. Entries below keep the old names.
+- The JSON report format is frozen at `format_version` `"1.0"` (was
+  `"0.1"`). A minor version only adds; a major version renames or removes.
+- `Rating` is `#[non_exhaustive]`, so a new rating can come in a minor release.
+
+### Added
+- `schema/v1.json`: the JSON Schema for the `card`, `request` and `claim`
+  reports, evidence records and the policy verdict. Tests pin every name
+  (`agentvetted-core/tests/frozen.rs`) and validate real CLI reports and
+  verdicts against the schema.
+- `docs/stability.md`: what SemVer covers, how the report format may
+  change, a deprecation window (one minor release and six months), and the
+  MSRV policy (1.95; at most latest stable minus 2, moved only in a minor).
+- A `Release` workflow, run from a version tag: wheels for Linux, macOS and
+  Windows plus an sdist to PyPI by trusted publishing, and the npm package
+  with a prebuilt binary package per platform. The platform packages are
+  published first and added to `optionalDependencies` only at publish time.
+  Both publish jobs run in GitHub environments, so a reviewer can be
+  required; a manual run is a dry run. See `docs/releasing.md`.
+- `scripts/check-release-version.sh`: every package has the tag's version.
+
+
 ## [0.8.0] - unreleased
 
 TypeScript: the same client and middleware for Node agents and servers.

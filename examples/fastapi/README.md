@@ -1,6 +1,6 @@
 # FastAPI example
 
-The same server as the axum example, in FastAPI, with the `agentcheck`
+The same server as the axum example, in FastAPI, with the `agentvetted`
 Python package (see `bindings/python`).
 
 ```sh

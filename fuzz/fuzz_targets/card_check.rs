@@ -1,7 +1,7 @@
 //! Any bytes through the full card check must never panic.
 #![no_main]
 
-use agentcheck_card::{SchemaVersion, check};
+use agentvetted_card::{SchemaVersion, check};
 use libfuzzer_sys::fuzz_target;
 
 fuzz_target!(|data: &[u8]| {

@@ -5,7 +5,7 @@ import { after, test } from "node:test";
 import assert from "node:assert/strict";
 import type { AddressInfo } from "node:net";
 import { serve } from "@hono/node-server";
-import { agentFetch } from "agentcheck";
+import { agentFetch } from "agentvetted";
 import { DEMO_SIGNER, createApp } from "../app.js";
 
 // Bind first, then build the app for the port the system picked.

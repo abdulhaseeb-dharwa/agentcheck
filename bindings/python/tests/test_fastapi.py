@@ -4,9 +4,9 @@ import pytest
 from fastapi import Depends, FastAPI
 from fastapi.testclient import TestClient
 
-from agentcheck import Blocked, CardChecker, Signer, Verdict
-from agentcheck.fastapi import AgentVerifier
-from agentcheck.httpx import AgentAuth
+from agentvetted import Blocked, CardChecker, Signer, Verdict
+from agentvetted.fastapi import AgentVerifier
+from agentvetted.httpx import AgentAuth
 
 SIGNER = Signer(bytes([6] * 32), "https://agent.example/keys")
 POLICY = 'default = "allow"\n[require]\nsigned_request = true'
@@ -48,7 +48,7 @@ def test_checker_blocks_a_target_the_policy_denies():
 
 
 def test_verify_agent_refuses_unsigned_requests():
-    from agentcheck.fastapi import verify_agent
+    from agentvetted.fastapi import verify_agent
 
     app = FastAPI()
 

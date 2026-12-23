@@ -2,11 +2,11 @@
 
 use crate::claims;
 use crate::request::{head, invalid};
-use agentcheck_core::EvidenceStatus;
-use agentcheck_inspect::claim::ClaimChecker;
-use agentcheck_inspect::request::RequestVerifier;
-use agentcheck_policy::{Identity, Policy, Verdict};
-use agentcheck_sig::request::RequestKeys;
+use agentvetted_core::EvidenceStatus;
+use agentvetted_inspect::claim::ClaimChecker;
+use agentvetted_inspect::request::RequestVerifier;
+use agentvetted_policy::{Identity, Policy, Verdict};
+use agentvetted_sig::request::RequestKeys;
 use http::{Request, header::USER_AGENT};
 use napi_derive::napi;
 use std::collections::HashMap;

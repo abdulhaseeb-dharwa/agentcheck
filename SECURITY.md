@@ -1,6 +1,6 @@
 # Security policy
 
-agentcheck is security tooling, so reports are very welcome.
+agentvetted is security tooling, so reports are very welcome.
 
 ## Reporting a vulnerability
 
@@ -12,6 +12,6 @@ advisory within 90 days. After 90 days, or once a fix ships, you may disclose.
 
 ## Scope
 
-Of most interest: ways to make `agentcheck-fetch` connect to an internal
+Of most interest: ways to make `agentvetted-fetch` connect to an internal
 address, panics or hangs on any input, and validation results that differ
 from the pinned A2A schemas.

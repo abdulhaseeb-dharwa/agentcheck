@@ -1,4 +1,4 @@
-"""Key files from ``agentcheck keygen``, and signing on by default."""
+"""Key files from ``agentvetted keygen``, and signing on by default."""
 
 import base64
 import json
@@ -6,8 +6,8 @@ import json
 import httpx
 import pytest
 
-from agentcheck import Signer
-from agentcheck.httpx import AgentAuth
+from agentvetted import Signer
+from agentvetted.httpx import AgentAuth
 
 AGENT = "https://agent.example"
 SEED = bytes([7] * 32)

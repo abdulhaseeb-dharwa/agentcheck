@@ -1,7 +1,7 @@
 {
-  "name": "agentcheck-linux-x64-gnu",
-  "version": "0.8.0",
-  "description": "The agentcheck native core for linux-x64-gnu",
+  "name": "agentvetted-linux-x64-gnu",
+  "version": "1.0.0",
+  "description": "The agentvetted native core for linux-x64-gnu",
   "license": "MIT OR Apache-2.0",
   "repository": "github:abdulhaseeb-dharwa/agentcheck",
   "private": true,
@@ -14,8 +14,8 @@
   "libc": [
     "glibc"
   ],
-  "main": "agentcheck.linux-x64-gnu.node",
+  "main": "agentvetted.linux-x64-gnu.node",
   "files": [
-    "agentcheck.linux-x64-gnu.node"
+    "agentvetted.linux-x64-gnu.node"
   ]
 }

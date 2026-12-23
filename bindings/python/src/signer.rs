@@ -1,14 +1,14 @@
 //! Sign outgoing requests, for agents.
 
 use crate::request::{head, value_error};
-use agentcheck_client::sign;
+use agentvetted_client::sign;
 use pyo3::prelude::*;
 use std::time::Duration;
 
 /// An agent's Ed25519 signing key and its `https` URL.
-#[pyclass(frozen, module = "agentcheck._native")]
+#[pyclass(frozen, module = "agentvetted._native")]
 pub struct Signer {
-    inner: agentcheck_client::Signer,
+    inner: agentvetted_client::Signer,
 }
 
 #[pymethods]
@@ -22,19 +22,19 @@ impl Signer {
             .try_into()
             .map_err(|_| value_error("seed must be 32 bytes"))?;
         let agent = agent.parse().map_err(value_error)?;
-        let inner = agentcheck_client::Signer::new(seed, agent).map_err(value_error)?;
+        let inner = agentvetted_client::Signer::new(seed, agent).map_err(value_error)?;
         let inner = inner.with_validity(Duration::from_secs(validity_secs));
         Ok(Self { inner })
     }
 
-    /// A signer for the private key file `agentcheck keygen` wrote (its
+    /// A signer for the private key file `agentvetted keygen` wrote (its
     /// text), for the agent at the `https` URL `agent`.
     #[staticmethod]
     #[pyo3(signature = (jwk, agent, *, validity_secs=300))]
     fn from_jwk(jwk: &str, agent: &str, validity_secs: u64) -> PyResult<Self> {
-        let key = agentcheck_client::AgentKey::from_jwk(jwk).map_err(value_error)?;
+        let key = agentvetted_client::AgentKey::from_jwk(jwk).map_err(value_error)?;
         let agent = agent.parse().map_err(value_error)?;
-        let inner = agentcheck_client::Signer::from_key(key, agent).map_err(value_error)?;
+        let inner = agentvetted_client::Signer::from_key(key, agent).map_err(value_error)?;
         let inner = inner.with_validity(Duration::from_secs(validity_secs));
         Ok(Self { inner })
     }
