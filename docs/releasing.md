@@ -1,44 +1,30 @@
 # Releasing
 
-Packages go out only through [`release.yml`](../.github/workflows/release.yml),
-from a version tag such as `v1.0.0`. It builds Python wheels (Linux x86_64,
-macOS arm64 and x86_64, Windows x64) and an sdist for PyPI, and the npm
-package with a prebuilt binary package per platform. The Rust crates are not
-published to crates.io (`publish = false`).
+npm and PyPI packages go out through
+[`release.yml`](../.github/workflows/release.yml), from a version tag such as
+`v1.0.1`. It builds Python wheels (Linux x86_64, macOS arm64 and x86_64,
+Windows x64) and an sdist for PyPI, and the npm package with a prebuilt
+binary package per platform. The Rust crates go to crates.io by hand, from
+`cargo publish` (see below).
 
-## One-time setup
+## Setup (done for 1.0.0)
 
-Do these once, before the first tag. The repository is still called
-`agentcheck`; if you rename it to `agentvetted` (Settings > General; GitHub
-redirects the old URL), do that first and use the new name below, since the
-trusted publishers name the repository.
+1. **GitHub environments.** `pypi` and `npm`, each with you as required
+   reviewer and a deployment rule of type **Tag** with pattern `v*` (a
+   Branch rule blocks the tag).
+2. **PyPI.** A trusted publisher on pypi.org: project `agentvetted`, owner
+   `abdulhaseeb-dharwa`, repository `agentvetted`, workflow `release.yml`,
+   environment `pypi`.
+3. **npm.** Trusted publishing on each of the five packages (`agentvetted`
+   and the four `agentvetted-<platform>`): GitHub Actions, repository
+   `abdulhaseeb-dharwa/agentvetted`, workflow `release.yml`, environment
+   `npm`. No `NPM_TOKEN` secret. A token can't publish a package's first
+   version without staging it, which is why 1.0.0 went out from a PC.
 
-1. **GitHub environments.** In Settings > Environments, create `pypi` and
-   `npm`. Give each a required reviewer (you) and limit deployments to tags
-   matching `v*`. Nothing publishes until you approve it.
-2. **PyPI.** On pypi.org, under Your account > Publishing, add a pending
-   publisher: project `agentvetted`, owner `abdulhaseeb-dharwa`, repository
-   `agentcheck`, workflow `release.yml`, environment `pypi`. The project is
-   created by the first upload; no token is needed.
-3. **npm, first release.** npm's trusted publishing can only be set up for
-   a package that exists, so the first release uses a token: create a
-   granular access token that can publish new packages, with a short expiry,
-   and save it as the `NPM_TOKEN` secret of the `npm` environment.
-4. **npm, after the first release.** For each package (`agentvetted` and the
-   four `agentvetted-<platform>` packages), open Settings > Trusted publisher
-   on npmjs.com and add GitHub Actions: repository
-   `abdulhaseeb-dharwa/agentcheck`, workflow `release.yml`, environment `npm`.
-   Then delete the `NPM_TOKEN` secret and revoke the token.
-
-## Names
-
-Check the names just before the first tag: `npm view <name>` should fail
-with 404 for all five npm names, and pypi.org/project/<name> should not
-exist. The workflow publishes the platform packages first and stops if any
-of them fails, for example because someone else took the name, so the main
-package never points at a package you don't own. If that happens, rename the
-platform packages (`bindings/node/npm/*/package.json` and
-`bindings/node/ts/native.ts`) and release again.
+The workflow publishes the platform packages first and stops if any of them
+fails, so the main package never points at a package that isn't there. It
+skips a version that is already published, so a re-run after a partial
+publish is safe.
 
 ## Each release
 
@@ -48,9 +34,29 @@ platform packages (`bindings/node/npm/*/package.json` and
    `bindings/node/npm/*/package.json`), update `CHANGELOG.md`, and run
    `./scripts/check-release-version.sh`.
 2. Run the Release workflow by hand on `main` (Actions > Release > Run
-   workflow). That run builds and tests everything and packs the npm
-   packages without publishing.
-3. Tag and push: `git tag v1.0.0 && git push origin v1.0.0`.
-4. Approve the `pypi` and `npm` deployments when GitHub asks.
-5. Check the result: `pip install agentvetted==1.0.0` and
-   `npm install agentvetted@1.0.0` in a clean folder.
+   workflow). That run builds and tests everything and publishes nothing.
+3. Tag and push: `git tag -a v1.0.1 -m "agentvetted 1.0.1"` and
+   `git push origin v1.0.1`.
+4. Approve the `pypi` and `npm` deployments when GitHub asks. If a macOS job
+   waits a long time for a runner and is cancelled, use Re-run failed jobs.
+5. Publish the crates (below).
+6. Check: `pip install agentvetted==1.0.1`, `npm install agentvetted@1.0.1`
+   and `cargo install agentvetted --version 1.0.1` in a clean folder.
+
+## crates.io
+
+Twelve crates are published; `agentvetted-wasm` (the browser demo) and the
+examples are not. Each depends only on crates earlier in this list, so
+publish them in this order:
+
+```
+agentvetted-core  agentvetted-card  agentvetted-claim  agentvetted-fetch
+agentvetted-origin  agentvetted-sig  agentvetted-lint  agentvetted-policy
+agentvetted-inspect  agentvetted-client  agentvetted-tower  agentvetted
+```
+
+`cargo publish -p <crate>` for each, from a clean checkout of the tag.
+`cargo package --workspace --exclude agentvetted-wasm --exclude
+agentvetted-example-axum` checks all twelve first without uploading.
+crates.io limits how fast new crates can be created: on a "too many requests"
+error, wait the time it names and carry on from the crate that failed.

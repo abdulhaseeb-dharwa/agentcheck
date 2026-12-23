@@ -37,7 +37,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: abdulhaseeb-dharwa/agentcheck@main
+      - uses: abdulhaseeb-dharwa/agentvetted@main
         with:
           card: public/.well-known/agent-card.json
           domain: acme.com

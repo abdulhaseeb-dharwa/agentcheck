@@ -6,7 +6,8 @@ edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
-publish.workspace = true
+# A browser demo, built by scripts/build-web.sh; not a library to depend on.
+publish = false
 
 [lib]
 crate-type = ["cdylib", "rlib"]

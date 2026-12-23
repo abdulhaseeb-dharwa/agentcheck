@@ -1,5 +1,13 @@
 # Changelog
 
+## [Unreleased]
+
+### Changed
+- The twelve library and CLI crates can be published to crates.io
+  (`agentvetted-wasm` and the examples stay unpublished), with the project
+  README on each crate page. `docs/releasing.md` gives the publish order.
+- Repository links point at `github.com/abdulhaseeb-dharwa/agentvetted`.
+
 ## [1.0.0] - unreleased
 
 Stable: a contract others can build on, under a new name.

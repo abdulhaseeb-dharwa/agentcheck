@@ -155,7 +155,7 @@ Details in [docs/github-action.md](docs/github-action.md).
 
 ```yaml
 - uses: actions/checkout@v4
-- uses: abdulhaseeb-dharwa/agentcheck@main   # pin a tag or commit once one exists
+- uses: abdulhaseeb-dharwa/agentvetted@main   # pin a tag or commit once one exists
   with:
     card: public/.well-known/agent-card.json  # or an https:// URL
     domain: acme.com

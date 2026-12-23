@@ -144,8 +144,10 @@ agentvetted-wasm (browser) ──► agentvetted-card, agentvetted-lint, agentve
 - `unsafe` is forbidden in every crate. The Python and Node bindings only
   deny it, because PyO3's and napi-rs's macros expand to unsafe code; they
   write none. **[CI]**
-- Packages are published only by the release workflow, from a version tag,
-  after a person approves the `release` environment. The repository's npm
+- npm and PyPI packages are published only by the release workflow, from a
+  version tag, after a person approves the `pypi` and `npm` environments.
+  Crates go to crates.io from a tagged checkout, in the order in
+  `docs/releasing.md`; `agentvetted-wasm` and the examples are not published. The repository's npm
   package lists no platform packages: the workflow adds them at publish time,
   after every platform package is published, so no install from a checkout
   can pull a name someone else registered. **[convention]**
