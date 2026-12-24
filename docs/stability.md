@@ -19,7 +19,7 @@ SARIF message wording, and the browser demo.
 ## The JSON report format
 
 Every JSON document agentvetted emits carries `format_version`, now `"1.0"`.
-The schema is [`schema/v1.json`](../schema/v1.json) (JSON Schema 2020-12). It
+The schema is [`schema/v1.json`](https://github.com/abdulhaseeb-dharwa/agentvetted/blob/main/schema/v1.json) (JSON Schema 2020-12). It
 covers the `card`, `request` and `claim` reports, every evidence record, and
 the policy verdict the Python and Node bindings return.
 
