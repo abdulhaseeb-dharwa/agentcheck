@@ -2,6 +2,24 @@
 
 ## [Unreleased]
 
+## [1.0.1] - unreleased
+
+Fixes the npm packages, which only installed on Windows in 1.0.0. The Rust
+crates and the Python package have no code changes; they move to 1.0.1 so
+every package keeps one version.
+
+### Fixed
+- npm: the four `agentvetted-<platform>` packages at 1.0.0 had no native
+  binary, so `npm install agentvetted` failed to load on Linux and macOS.
+  The main package also carried a 15 MB Windows binary it never needed.
+- npm: the main package no longer packs any `agentvetted.*.node` file; the
+  binary always comes from the platform package.
+- npm: `scripts/publish.mjs` packs and checks every tarball before it
+  publishes anything: each platform package must carry its binary, byte for
+  byte, and the main package must carry none. Each platform package also
+  refuses `npm publish` when its binary is missing, so a hand publish fails
+  too.
+
 ### Added
 - A documentation site built with mdBook from `docs/` and published to
   GitHub Pages by the `Docs` workflow: install, Rust, Python, Node, CLI,
@@ -16,7 +34,7 @@
 - The GitHub Action is named "agentvetted card check": the Marketplace
   needs a name that no action, user or organization already uses.
 
-## [1.0.0] - unreleased
+## [1.0.0] - 2026-12-23
 
 Stable: a contract others can build on, under a new name.
 

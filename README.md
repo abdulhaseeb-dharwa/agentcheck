@@ -7,7 +7,7 @@ could and could not verify.
 **Docs: [abdulhaseeb-dharwa.github.io/agentvetted](https://abdulhaseeb-dharwa.github.io/agentvetted/)**
 (install and usage for Rust, Python, Node, the CLI and the Action).
 
-**Status: v1.0.0 (stable).** The JSON report format is frozen and
+**Status: v1.0.1 (stable).** The JSON report format is frozen and
 published as a [JSON Schema](schema/v1.json), and SemVer applies from here:
 see [stability](docs/stability.md). Fetch a card safely, validate it
 against a pinned A2A schema, hash it reproducibly, check that the card and
