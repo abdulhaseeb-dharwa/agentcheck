@@ -154,11 +154,13 @@ the line its JSON Pointer points at in the card.
 The action at the root of this repository builds the CLI from its own
 source (cached between runs), checks a card file or URL, writes SARIF and
 fails the step on an invalid card or a host outside the domains you give.
+It is on the Marketplace as
+[agentvetted card check](https://github.com/marketplace/actions/agentvetted-card-check).
 Details in [docs/github-action.md](docs/github-action.md).
 
 ```yaml
 - uses: actions/checkout@v4
-- uses: abdulhaseeb-dharwa/agentvetted@main   # pin a tag or commit once one exists
+- uses: abdulhaseeb-dharwa/agentvetted@v1.0.0
   with:
     card: public/.well-known/agent-card.json  # or an https:// URL
     domain: acme.com

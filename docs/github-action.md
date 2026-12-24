@@ -4,6 +4,10 @@
 workflow and fails the step when the card is invalid, or when it or one of
 its endpoints sits outside the domains you give.
 
+It is on the GitHub Marketplace as
+[agentvetted card check](https://github.com/marketplace/actions/agentvetted-card-check).
+Pin a release tag such as `v1.0.0`, or a commit SHA.
+
 ## Inputs
 
 | Input | Default | Meaning |
@@ -37,7 +41,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: abdulhaseeb-dharwa/agentvetted@main
+      - uses: abdulhaseeb-dharwa/agentvetted@v1.0.0
         with:
           card: public/.well-known/agent-card.json
           domain: acme.com
