@@ -13,6 +13,8 @@
   (`agentvetted-wasm` and the examples stay unpublished), with the project
   README on each crate page. `docs/releasing.md` gives the publish order.
 - Repository links point at `github.com/abdulhaseeb-dharwa/agentvetted`.
+- The GitHub Action is named "agentvetted card check": the Marketplace
+  needs a name that no action, user or organization already uses.
 
 ## [1.0.0] - unreleased
 
