@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### Added
+- A documentation site built with mdBook from `docs/` and published to
+  GitHub Pages by the `Docs` workflow: install, Rust, Python, Node, CLI,
+  server middleware, signing, policy, claim check, GitHub Action, and the
+  evidence and report schema.
+
 ### Changed
 - The twelve library and CLI crates can be published to crates.io
   (`agentvetted-wasm` and the examples stay unpublished), with the project

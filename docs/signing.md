@@ -6,8 +6,8 @@ on its own site (Web Bot Auth, RFC 9421). This guide takes an agent from
 no key to a signed request that agentvetted verifies. It takes about five
 minutes once you have a site to publish on.
 
-You need the `agentvetted` CLI (`cargo install --path crates/agentvetted`
-from this repo) and an HTTPS site for the agent, called
+You need the `agentvetted` CLI (`cargo install agentvetted`, see
+[Install](install.md)) and an HTTPS site for the agent, called
 `https://agent.example` below.
 
 ## 1. Make a key

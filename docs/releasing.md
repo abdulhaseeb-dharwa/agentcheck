@@ -1,7 +1,7 @@
 # Releasing
 
 npm and PyPI packages go out through
-[`release.yml`](../.github/workflows/release.yml), from a version tag such as
+[`release.yml`](https://github.com/abdulhaseeb-dharwa/agentvetted/blob/main/.github/workflows/release.yml), from a version tag such as
 `v1.0.1`. It builds Python wheels (Linux x86_64, macOS arm64 and x86_64,
 Windows x64) and an sdist for PyPI, and the npm package with a prebuilt
 binary package per platform. The Rust crates go to crates.io by hand, from

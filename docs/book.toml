@@ -1,0 +1,19 @@
+[book]
+title = "agentvetted"
+description = "Verify Web Bot Auth signed AI agents, check A2A Agent Cards, and sign as an agent, from Rust, Python and Node."
+authors = ["Abdul Haseeb Dharwarwala"]
+language = "en"
+src = "."
+
+[build]
+build-dir = "../target/book"
+create-missing = false
+
+[output.html]
+git-repository-url = "https://github.com/abdulhaseeb-dharwa/agentvetted"
+edit-url-template = "https://github.com/abdulhaseeb-dharwa/agentvetted/edit/main/docs/{path}"
+site-url = "/agentvetted/"
+no-section-label = true
+
+[output.html.search]
+limit-results = 20
