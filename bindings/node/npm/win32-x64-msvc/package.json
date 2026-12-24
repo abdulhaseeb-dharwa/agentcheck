@@ -1,6 +1,6 @@
 {
   "name": "agentvetted-win32-x64-msvc",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "The agentvetted native core for win32-x64-msvc",
   "license": "MIT OR Apache-2.0",
   "repository": "github:abdulhaseeb-dharwa/agentvetted",
@@ -14,5 +14,8 @@
   "main": "agentvetted.win32-x64-msvc.node",
   "files": [
     "agentvetted.win32-x64-msvc.node"
-  ]
+  ],
+  "scripts": {
+    "prepublishOnly": "node -e \"require('fs').statSync('agentvetted.win32-x64-msvc.node').size || process.exit(1)\""
+  }
 }

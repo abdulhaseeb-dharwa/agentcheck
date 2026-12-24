@@ -1,6 +1,6 @@
 {
   "name": "agentvetted-darwin-x64",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "The agentvetted native core for darwin-x64",
   "license": "MIT OR Apache-2.0",
   "repository": "github:abdulhaseeb-dharwa/agentvetted",
@@ -14,5 +14,8 @@
   "main": "agentvetted.darwin-x64.node",
   "files": [
     "agentvetted.darwin-x64.node"
-  ]
+  ],
+  "scripts": {
+    "prepublishOnly": "node -e \"require('fs').statSync('agentvetted.darwin-x64.node').size || process.exit(1)\""
+  }
 }

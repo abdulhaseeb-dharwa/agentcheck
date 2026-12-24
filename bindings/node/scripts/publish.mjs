@@ -5,12 +5,16 @@
 //
 // <artifacts-dir> holds every platform's `agentvetted.<platform>.node`, as the
 // release workflow downloads them. The repository's package.json never lists
-// the platform packages; they are added here, only after each one is
-// published, so an install can't pull a name that someone else registered. If a platform package fails to publish (for example, the
-// name belongs to someone else), the main package is not published.
+// the platform packages; they are added here, so an install can't pull a name
+// that someone else registered.
+//
+// Nothing is published until every tarball is packed and checked: each
+// platform package must carry its binary, byte for byte, and the main package
+// must carry none. If a platform package fails to publish, the main package
+// is not published.
 
 import { execFileSync } from "node:child_process";
-import { copyFileSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { copyFileSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -47,6 +51,32 @@ function published(name, version) {
   }
 }
 
+/** The files npm would pack from `dir`, by path, with their sizes. */
+function packed(dir) {
+  const args = ["pack", "--dry-run", "--json", "--ignore-scripts"];
+  const out = execFileSync("npm", args, { cwd: dir, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
+  const [{ name, version, files }] = JSON.parse(out);
+  console.log(`${name}@${version} tarball:`);
+  for (const f of files) console.log(`  ${f.path} (${f.size} bytes)`);
+  return new Map(files.map((f) => [f.path, f.size]));
+}
+
+/** Stop unless the platform tarball holds its binary, byte for byte. */
+function checkPlatform(dir, manifest, size) {
+  const got = packed(dir).get(manifest.main);
+  if (got !== size) {
+    throw new Error(`${manifest.name}: tarball has ${manifest.main} at ${got ?? "no"} bytes, want ${size}`);
+  }
+}
+
+/** Stop if the main tarball carries a binary or lacks the compiled code. */
+function checkMain() {
+  const files = [...packed(root).keys()];
+  const binaries = files.filter((path) => path.endsWith(".node"));
+  if (binaries.length) throw new Error(`agentvetted: tarball must not carry ${binaries.join(", ")}`);
+  if (!files.includes("dist/index.js")) throw new Error("agentvetted: no dist/index.js, run npm run build");
+}
+
 function publish(dir, { name, version }) {
   if (published(name, version)) {
     console.log(`${name}@${version} is already published, skipping`);
@@ -60,19 +90,23 @@ function publish(dir, { name, version }) {
 
 const mainFile = join(root, "package.json");
 const main = read(mainFile);
-const optional = {};
+const platforms = [];
 for (const triple of readdirSync(join(root, "npm")).sort()) {
   const dir = join(root, "npm", triple);
   const manifest = read(join(dir, "package.json"));
   if (manifest.version !== main.version) {
     throw new Error(`${manifest.name} is at ${manifest.version}, not ${main.version}`);
   }
-  const binary = manifest.main;
-  copyFileSync(join(artifacts, binary), join(dir, binary));
+  const source = join(artifacts, manifest.main);
+  copyFileSync(source, join(dir, manifest.main));
   write(join(dir, "package.json"), release(manifest));
-  publish(dir, manifest);
-  optional[manifest.name] = manifest.version;
+  checkPlatform(dir, manifest, statSync(source).size);
+  platforms.push({ dir, manifest });
 }
 
+const optional = Object.fromEntries(platforms.map(({ manifest: m }) => [m.name, m.version]));
 write(mainFile, { ...release(main), optionalDependencies: optional });
+checkMain();
+
+for (const { dir, manifest } of platforms) publish(dir, manifest);
 publish(root, main);
