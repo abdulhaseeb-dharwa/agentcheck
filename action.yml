@@ -1,4 +1,4 @@
-name: agentvetted
+name: agentvetted card check
 description: Check an A2A Agent Card and fail the build when it is invalid or does not match its domain.
 author: abdulhaseeb-dharwa
 branding:
