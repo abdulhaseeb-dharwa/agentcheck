@@ -21,10 +21,19 @@ binary package per platform. The Rust crates go to crates.io by hand, from
    `npm`. No `NPM_TOKEN` secret. A token can't publish a package's first
    version without staging it, which is why 1.0.0 went out from a PC.
 
-The workflow publishes the platform packages first and stops if any of them
-fails, so the main package never points at a package that isn't there. It
-skips a version that is already published, so a re-run after a partial
-publish is safe.
+Before it publishes anything, the workflow packs every npm tarball and
+checks it: each platform package must hold its binary, byte for byte, and
+the main package must hold none. It then publishes the platform packages
+first and stops if any of them fails, so the main package never points at a
+package that isn't there. It skips a version that is already published, so a
+re-run after a partial publish is safe.
+
+Publish npm from the workflow. If it ever has to happen from a PC, download
+the four `node-<platform>` artifacts of the tag's Release run into one
+folder, then run `npm ci --ignore-scripts`, `npm run build` and
+`node scripts/publish.mjs <folder>` in `bindings/node`, never `npm publish`
+by hand: npm 1.0.0 went out that way with empty platform packages. Each
+platform package refuses `npm publish` when its binary is missing.
 
 ## Each release
 

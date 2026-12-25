@@ -52,6 +52,6 @@ Every result follows a frozen JSON format, described in
 
 ## Status
 
-Version 1.0.0, stable. Licensed MIT or Apache-2.0. Source, issues and
+Version 1.0.1, stable. Licensed MIT or Apache-2.0. Source, issues and
 releases are on [GitHub](https://github.com/abdulhaseeb-dharwa/agentvetted).
 API reference for each crate is on [docs.rs](https://docs.rs/agentvetted-tower).

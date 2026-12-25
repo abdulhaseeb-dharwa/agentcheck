@@ -1,6 +1,6 @@
 {
   "name": "agentvetted",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Sign and check AI agents in fetch, and verify Web Bot Auth signed agents in Express and Hono",
   "license": "MIT OR Apache-2.0",
   "repository": "github:abdulhaseeb-dharwa/agentvetted",
@@ -25,8 +25,7 @@
   },
   "files": [
     "dist/*.js",
-    "dist/*.d.ts",
-    "agentvetted.*.node"
+    "dist/*.d.ts"
   ],
   "scripts": {
     "build:native": "node scripts/build-native.mjs",

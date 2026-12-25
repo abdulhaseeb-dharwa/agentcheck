@@ -1,6 +1,6 @@
 # Install
 
-All packages are version 1.0.0 and share one Rust core.
+All packages are version 1.0.1 and share one Rust core.
 
 ## Rust
 

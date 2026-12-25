@@ -4,7 +4,7 @@ members = ["crates/*", "examples/axum"]
 exclude = ["fuzz", "bindings/python"]
 
 [workspace.package]
-version = "1.0.0"
+version = "1.0.1"
 edition = "2024"
 rust-version = "1.95"
 license = "MIT OR Apache-2.0"
@@ -13,17 +13,17 @@ readme = "README.md"
 publish = true
 
 [workspace.dependencies]
-agentvetted-core = { path = "crates/agentvetted-core", version = "1.0.0" }
-agentvetted-fetch = { path = "crates/agentvetted-fetch", version = "1.0.0" }
-agentvetted-card = { path = "crates/agentvetted-card", version = "1.0.0" }
-agentvetted-claim = { path = "crates/agentvetted-claim", version = "1.0.0" }
-agentvetted-origin = { path = "crates/agentvetted-origin", version = "1.0.0" }
-agentvetted-lint = { path = "crates/agentvetted-lint", version = "1.0.0" }
-agentvetted-sig = { path = "crates/agentvetted-sig", version = "1.0.0" }
-agentvetted-inspect = { path = "crates/agentvetted-inspect", version = "1.0.0" }
-agentvetted-policy = { path = "crates/agentvetted-policy", version = "1.0.0" }
-agentvetted-client = { path = "crates/agentvetted-client", version = "1.0.0", default-features = false }
-agentvetted-tower = { path = "crates/agentvetted-tower", version = "1.0.0" }
+agentvetted-core = { path = "crates/agentvetted-core", version = "1.0.1" }
+agentvetted-fetch = { path = "crates/agentvetted-fetch", version = "1.0.1" }
+agentvetted-card = { path = "crates/agentvetted-card", version = "1.0.1" }
+agentvetted-claim = { path = "crates/agentvetted-claim", version = "1.0.1" }
+agentvetted-origin = { path = "crates/agentvetted-origin", version = "1.0.1" }
+agentvetted-lint = { path = "crates/agentvetted-lint", version = "1.0.1" }
+agentvetted-sig = { path = "crates/agentvetted-sig", version = "1.0.1" }
+agentvetted-inspect = { path = "crates/agentvetted-inspect", version = "1.0.1" }
+agentvetted-policy = { path = "crates/agentvetted-policy", version = "1.0.1" }
+agentvetted-client = { path = "crates/agentvetted-client", version = "1.0.1", default-features = false }
+agentvetted-tower = { path = "crates/agentvetted-tower", version = "1.0.1" }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 thiserror = "2"
