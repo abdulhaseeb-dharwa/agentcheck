@@ -1,5 +1,6 @@
 //! Reading a policy from TOML.
 
+use crate::route::{RouteFile, routes};
 use crate::{Decision, Match, Policy, PolicyError, Rule};
 use agentvetted_origin::{ClaimSource, DomainClaim, Scope};
 use serde::Deserialize;
@@ -32,6 +33,8 @@ struct PolicyFile {
     require: Require,
     #[serde(default)]
     agent: Vec<RuleFile>,
+    #[serde(default)]
+    route: Vec<RouteFile>,
 }
 
 #[derive(Deserialize)]
@@ -56,7 +59,8 @@ impl Policy {
     /// # Errors
     ///
     /// [`PolicyError`] when the text is too big, not valid TOML, has unknown
-    /// keys, has too many rules, or a rule names other than exactly one of
+    /// keys, has too many rules or routes, a route that is not usable (see
+    /// the crate docs), or a rule names other than exactly one of
     /// `keyid`, `operator` and `claimed`, an operator that is not a
     /// registrable domain, or an agent name that is not lowercase letters,
     /// digits and `-`.
@@ -79,6 +83,7 @@ impl Policy {
             on_warning: file.on_warning,
             require: file.require,
             rules: rules.collect::<Result<_, _>>()?,
+            routes: routes(file.route, file.default, file.require)?,
         })
     }
 

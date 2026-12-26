@@ -1,7 +1,8 @@
 //! Applying a policy to evidence.
 
-use crate::{Decision, Identity, Match, Policy, Verdict, reason};
-use agentvetted_core::{EvidenceRecord, EvidenceStatus, EvidenceType, Rating};
+use crate::route_match::{Found, find};
+use crate::{Decision, Identity, Match, Policy, Require, Verdict, reason};
+use agentvetted_core::{EvidenceRecord, EvidenceStatus, EvidenceType};
 use agentvetted_origin::HostName;
 
 impl Policy {
@@ -23,30 +24,46 @@ impl Policy {
         self.judge_agent(who, evidence)
     }
 
-    /// Decide about an agent shown to be `who` by `evidence`. When the
-    /// evidence is about a request (a request signature or a claim check),
-    /// the verdict carries its [`Rating`].
+    /// Decide about an agent shown to be `who` by `evidence`, with the
+    /// top-level settings. When the evidence is about a request (a request
+    /// signature or a claim check), the verdict carries its rating.
     #[must_use]
     pub fn judge_agent(&self, who: Identity, evidence: Vec<EvidenceRecord>) -> Verdict {
-        let (decision, reason) = self.decide(&who, &evidence);
-        let about_request = evidence.iter().any(|e| {
-            matches!(
-                e.evidence_type,
-                EvidenceType::KeyPossession | EvidenceType::AgentClaim
-            )
-        });
-        Verdict {
-            decision,
-            reason,
-            keyid: who.keyid,
-            operator: who.operator.map(|h| h.to_string()),
-            claimed: who.claimed,
-            rating: about_request.then(|| Rating::from_evidence(&evidence)),
-            evidence,
-        }
+        let settings = (self.default, self.require);
+        let decided = self.decide(settings, &who, &evidence);
+        Verdict::new(decided, who, evidence)
     }
 
-    fn decide(&self, who: &Identity, evidence: &[EvidenceRecord]) -> (Decision, &'static str) {
+    /// Like [`Policy::judge_agent`], for a request with `method` and `path`:
+    /// the longest `[[route]]` that matches sets the default and the
+    /// requirements. With no routes this is [`Policy::judge_agent`]. A path
+    /// that could be read more than one way, such as one with `..`, `//` or
+    /// `%2F`, is denied when the policy has routes.
+    #[must_use]
+    pub fn judge_route(
+        &self,
+        method: &str,
+        path: &str,
+        who: Identity,
+        evidence: Vec<EvidenceRecord>,
+    ) -> Verdict {
+        if self.routes.is_empty() {
+            return self.judge_agent(who, evidence);
+        }
+        let decided = match find(&self.routes, method, path) {
+            Found::Route(r) => self.decide((r.default, r.require), &who, &evidence),
+            Found::TopLevel => self.decide((self.default, self.require), &who, &evidence),
+            Found::NotCanonical => (Decision::Deny, reason::PATH_NOT_CANONICAL),
+        };
+        Verdict::new(decided, who, evidence)
+    }
+
+    fn decide(
+        &self,
+        (default, require): (Decision, Require),
+        who: &Identity,
+        evidence: &[EvidenceRecord],
+    ) -> (Decision, &'static str) {
         let bad = |e: &EvidenceRecord| {
             matches!(e.status, EvidenceStatus::Failed | EvidenceStatus::Expired)
         };
@@ -59,10 +76,10 @@ impl Policy {
             };
             return (Decision::Deny, why);
         }
-        if self.require.signed_request && !verified(evidence, EvidenceType::KeyPossession) {
+        if require.signed_request && !verified(evidence, EvidenceType::KeyPossession) {
             return (Decision::Deny, reason::SIGNED_REQUEST_REQUIRED);
         }
-        if self.require.signed_card && !verified(evidence, EvidenceType::CardSignature) {
+        if require.signed_card && !verified(evidence, EvidenceType::CardSignature) {
             return (Decision::Deny, reason::SIGNED_CARD_REQUIRED);
         }
         if let Some(found) = self.rule_for(who) {
@@ -71,7 +88,7 @@ impl Policy {
         let warned = evidence.iter().any(|e| e.status == EvidenceStatus::Warning);
         match self.on_warning.filter(|_| warned) {
             Some(decision) => (decision, reason::WARNING),
-            None => (self.default, reason::DEFAULT),
+            None => (default, reason::DEFAULT),
         }
     }
 
