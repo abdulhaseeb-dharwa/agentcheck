@@ -4,7 +4,7 @@
 
 use agentvetted_core::{EvidenceRecord, EvidenceStatus, EvidenceType};
 use agentvetted_origin::HostName;
-use agentvetted_policy::Policy;
+use agentvetted_policy::{Identity, Policy};
 use serde_json::{Value, json};
 
 fn assert_matches_verdict(doc: &Value) {
@@ -33,8 +33,10 @@ fn verdicts_match_the_schema() {
         EvidenceStatus::NotPresent,
     )
     .with_reason("not_signed");
-    let denied = policy.judge(None, None, vec![unsigned]);
-    for verdict in [allowed, denied] {
+    let denied = policy.judge(None, None, vec![unsigned.clone()]);
+    let routed = Policy::parse("[[route]]\npath = \"/a\"").unwrap();
+    let odd = routed.judge_route("GET", "/a/../b", Identity::default(), vec![unsigned]);
+    for verdict in [allowed, denied, odd] {
         assert_matches_verdict(&serde_json::to_value(&verdict).unwrap());
     }
 }
